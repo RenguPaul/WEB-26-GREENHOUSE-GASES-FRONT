@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/bottomnav.tsx","./src/components/gascard.tsx","./src/data/mock.ts","./src/pages/addpage.tsx","./src/pages/catalogpage.tsx","./src/pages/feedpage.tsx","./src/types/greenhouse.ts"],"version":"5.9.3"}
