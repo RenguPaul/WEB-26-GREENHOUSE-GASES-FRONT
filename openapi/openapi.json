@@ -1,0 +1,481 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Greenhouse Gases API",
+    "version": "4.0.0",
+    "description": "API проекта прогноза температуры по содержанию парниковых газов"
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/api/greenhouse-gases": {
+      "get": {
+        "operationId": "getGreenhouseGases",
+        "summary": "Получить опубликованные парниковые газы с фильтрами",
+        "parameters": [
+          {
+            "name": "concentration",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список газов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GreenhouseGasListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGreenhouseGas",
+        "summary": "Создать черновик парникового газа с медиа",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "image",
+                  "video"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "formula": {
+                    "type": "string"
+                  },
+                  "global_warming_potential_100y": {
+                    "type": "number"
+                  },
+                  "short_description": {
+                    "type": "string"
+                  },
+                  "concentration_ppm": {
+                    "type": "number"
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "video": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Черновик создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GreenhouseGasCreateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/greenhouse-gases/published-gases": {
+      "get": {
+        "operationId": "getPublishedGreenhouseGases",
+        "summary": "Получить ленту опубликованных газов",
+        "parameters": [
+          {
+            "name": "greenhouse_gas_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "next",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Лента",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GreenhouseGasFeedItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/greenhouse-gases/my-gas": {
+      "get": {
+        "operationId": "getMyGreenhouseGas",
+        "summary": "Получить свой черновик",
+        "responses": {
+          "200": {
+            "description": "Черновик",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GreenhouseGasDraftResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/greenhouse-gases/{greenhouse_gas_id}/publish": {
+      "put": {
+        "operationId": "publishGreenhouseGas",
+        "summary": "Опубликовать свой черновик",
+        "parameters": [
+          {
+            "name": "greenhouse_gas_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Опубликовано"
+          }
+        }
+      }
+    },
+    "/api/greenhouse-gases/{greenhouse_gas_id}/like": {
+      "post": {
+        "operationId": "likeGreenhouseGas",
+        "summary": "Поставить или снять лайк",
+        "parameters": [
+          {
+            "name": "greenhouse_gas_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "like"
+                ],
+                "properties": {
+                  "like": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Лайк обновлён"
+          }
+        }
+      }
+    },
+    "/api/greenhouse-gases/{greenhouse_gas_id}": {
+      "delete": {
+        "operationId": "deleteGreenhouseGas",
+        "summary": "Логически удалить собственную запись",
+        "parameters": [
+          {
+            "name": "greenhouse_gas_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Удалено"
+          }
+        }
+      }
+    },
+    "/api/users/auth": {
+      "post": {
+        "operationId": "authenticateUser",
+        "summary": "Войти и установить cookie-сессию",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Вход выполнен"
+          }
+        }
+      }
+    },
+    "/api/users/deauth": {
+      "post": {
+        "operationId": "deauthenticateUser",
+        "summary": "Завершить cookie-сессию",
+        "responses": {
+          "200": {
+            "description": "Выход выполнен"
+          }
+        }
+      }
+    },
+    "/api/users/register": {
+      "post": {
+        "operationId": "registerUser",
+        "summary": "Зарегистрировать пользователя",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Пользователь создан"
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "operationId": "getCurrentUser",
+        "summary": "Получить текущего пользователя",
+        "responses": {
+          "200": {
+            "description": "Текущий пользователь"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GreenhouseGasListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true
+          },
+          "global_warming_potential_100y": {
+            "type": "number",
+            "nullable": true
+          },
+          "short_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "concentration_ppm": {
+            "type": "number",
+            "nullable": true
+          },
+          "temperature_change_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "is_creator": {
+            "type": "integer"
+          }
+        }
+      },
+      "GreenhouseGasFeedItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true
+          },
+          "global_warming_potential_100y": {
+            "type": "number",
+            "nullable": true
+          },
+          "short_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "concentration_ppm": {
+            "type": "number",
+            "nullable": true
+          },
+          "temperature_change_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "is_liked": {
+            "type": "integer"
+          },
+          "likes_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "GreenhouseGasDraftResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true
+          },
+          "global_warming_potential_100y": {
+            "type": "number",
+            "nullable": true
+          },
+          "short_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "concentration_ppm": {
+            "type": "number",
+            "nullable": true
+          },
+          "temperature_change_c": {
+            "type": "number",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          }
+        }
+      },
+      "GreenhouseGasCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          }
+        }
+      },
+      "UserLoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "UserRegisterRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
+      }
+    }
+  }
+}

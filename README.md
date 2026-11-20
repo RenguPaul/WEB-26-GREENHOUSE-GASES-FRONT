@@ -1,72 +1,66 @@
-# Greenhouse Gases — лабораторная работа № 5
+# Greenhouse Gases — лабораторная работа № 6
 
-Клиентское одностраничное приложение (SPA) для проекта «Прогноз температуры на Земле в зависимости от содержания парниковых газов в атмосфере».
-
-## Стек
-- React 18 + TypeScript;
-- Vite;
-- React Router DOM;
-- функциональные компоненты и хуки React;
-- CSS;
-- локальные демонстрационные данные (`src/data/mock.ts`).
+React + TypeScript SPA для проекта «Прогноз температуры на Земле в зависимости от содержания парниковых газов в атмосфере».
 
 ## Запуск
-Требуется Node.js 20 или новее.
 
-```bash
+1. Запустите существующую инфраструктуру backend из корня `WEB-26-GREENHOUSE-GASES-BACK`:
+
+```powershell
+docker-compose up -d
+```
+
+2. В отдельном терминале запустите существующий FastAPI backend:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Миграции `alembic upgrade head` выполняются при первом развёртывании или после изменения схемы БД, а не при каждом запуске.
+
+3. В третьем терминале запустите frontend:
+
+```powershell
+cd frontend6
 npm install
 npm run dev
 ```
 
-Открыть `http://localhost:3000`.
+Откройте `http://localhost:3000`.
 
-Production-сборка:
+## Что исправлено в интерфейсе
 
-```bash
-npm run build
-npm run preview
+- Лента различает загрузку, ошибку API и пустой результат. Если опубликованных записей ещё нет, больше не показывает бесконечное «Загружаем…».
+- У изображения в ленте и карточках каталога есть локальный fallback `public/media/default-greenhouse.jpg`; для видео — `public/media/default-greenhouse.mp4`.
+- Каталог использует настоящий ползунок концентрации. Он отправляет в существующий API параметр `concentration`, который означает верхнюю границу: `concentration_ppm <= concentration`.
+- Поиск по названию/формуле дополнительно фильтрует полученный список на frontend, поскольку исходный backend ЛР4 принимает только фильтр `concentration`.
+- На странице добавления фото и видео по умолчанию видны сразу. Пользователь может выбрать свои файлы; если не выбрал — локальные файлы-заглушки автоматически отправляются как multipart-файлы, поскольку существующий backend требует оба файла.
+- Backend из ЛР4 не заменяется. При `403 AccessDenied` от MinIO можно применить единственный небольшой патч `backend_patch/core/minio.py`; подробности — в `backend_patch/README_BACKEND_LR6.md`.
+
+## Архитектура
+
+- Redux Toolkit: `auth`, `filters`, `gases`.
+- Redux Thunk (`createAsyncThunk`) для запросов ленты, каталога, лайков, удаления и создания/публикации.
+- Axios-клиент предметной области: `src/shared/api/generated/greenhouseApi.ts`.
+- Вход/регистрация/выход выполняются обычными Axios-запросами и синхронными Redux actions.
+- Vite proxy: `/api` → FastAPI `127.0.0.1:8000`; `/s3` → MinIO `127.0.0.1:9000`.
+- Cookie `greenhouse_session` остаётся HttpOnly; frontend не читает её из JavaScript.
+- Mock-данные используются только для гостя, когда API недоступно.
+
+## Codegen
+
+OpenAPI-контракт находится в `openapi/openapi.json`. Для проверки и обновления Axios-клиента:
+
+```powershell
+npm run api:generate
 ```
 
-## Страницы
-| URL | Страница | Назначение |
-|---|---|---|
-| `/` | Лента | Просмотр газа, переключение между газами, раскрытие описания, демонстрационный лайк |
-| `/catalog` | Каталог | Карточки газов и фильтр по минимальной концентрации |
-| `/add` | Заявка | Форма, локальный предпросмотр изображения/видео и расчёт изменения температуры |
+Генератор проверяет обязательные operationId и собирает клиент из шаблона `src/shared/api/templates/greenhouseApi.template.txt`.
 
-## Структура
-```text
-src/
-├── components/
-│   ├── BottomNav.tsx
-│   └── GasCard.tsx
-├── data/mock.ts
-├── pages/
-│   ├── AddPage.tsx
-│   ├── CatalogPage.tsx
-│   └── FeedPage.tsx
-├── types/greenhouse.ts
-├── App.tsx
-├── main.tsx
-└── styles.css
-public/media/
-├── default-greenhouse.jpg
-└── default-greenhouse.mp4
-```
+## Основные адреса
 
-## Данные и ограничения демонстрации
-Данные карточек хранятся в `src/data/mock.ts`; запросы к FastAPI не выполняются. Лайк меняет локальное состояние React. Страница заявки показывает локальный предпросмотр выбранных файлов и уведомление о демонстрационном режиме; она не отправляет данные на сервер.
-
-В `CatalogPage.tsx` `useState` хранит выбранное и применённое значение фильтра, а `useMemo` пересчитывает отфильтрованный массив. `GasCard` получает `gas` и необязательный callback `onOpen` через props.
-
-В `FeedPage.tsx` `useState` хранит массив и локальный статус лайка, `useSearchParams` выбирает газ через query-параметр `gas`. В `App.tsx` `useLocation` отслеживает маршрут, а `useEffect` прокручивает страницу вверх после перехода.
-
-## Расчёт температуры
-В форме используется демонстрационная формула проекта:
-
-`ΔT = 3 × log₂(C / 280)`
-
-где `C` — концентрация в ppm, базовая концентрация CO₂ — 280 ppm, климатическая чувствительность — 3 °C. Результат округляется до одного знака после запятой; при `C ≤ 0` выводится 0.
-
-## Медиа
-Файлы `default-greenhouse.jpg` и `default-greenhouse.mp4` находятся в `public/media` и доступны по адресам `/media/default-greenhouse.jpg` и `/media/default-greenhouse.mp4`.
+- Frontend: `http://localhost:3000`
+- FastAPI Swagger: `http://127.0.0.1:8000/docs`
+- Adminer: `http://localhost:8081`
+- MinIO Console: `http://localhost:9001`

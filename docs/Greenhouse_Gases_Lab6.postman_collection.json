@@ -1,0 +1,41 @@
+{
+  "info": {
+    "_postman_id": "6f51b7e4-9a3e-4f5a-b2b5-greenhouse-lab6",
+    "name": "Greenhouse Gases — Lab 6",
+    "description": "Проверка пользовательской плитки, cookie-сессии и удаления собственной записи. Для скриншота 10 вставьте значение greenhouse_session из Application → Cookies в переменную sessionCookie.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "sessionCookie", "value": "PASTE_GREENHOUSE_SESSION_COOKIE_HERE" },
+    { "key": "gasId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. GET — Плитка опубликованных газов пользователя",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Cookie", "value": "greenhouse_session={{sessionCookie}}" }],
+        "url": { "raw": "{{baseUrl}}/api/greenhouse-gases", "host": ["{{baseUrl}}"], "path": ["api", "greenhouse-gases"] },
+        "description": "В ответе у записей текущего пользователя is_creator=1. Frontend использует этот признак, чтобы показать действие удаления."
+      }
+    },
+    {
+      "name": "2. GET — Черновик текущего пользователя",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Cookie", "value": "greenhouse_session={{sessionCookie}}" }],
+        "url": { "raw": "{{baseUrl}}/api/greenhouse-gases/my-gas", "host": ["{{baseUrl}}"], "path": ["api", "greenhouse-gases", "my-gas"] }
+      }
+    },
+    {
+      "name": "3. DELETE — Логически удалить свою запись",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Cookie", "value": "greenhouse_session={{sessionCookie}}" }],
+        "url": { "raw": "{{baseUrl}}/api/greenhouse-gases/{{gasId}}", "host": ["{{baseUrl}}"], "path": ["api", "greenhouse-gases", "{{gasId}}"] },
+        "description": "Удаление логическое: строка остаётся в greenhouse_gases, статус становится удален. Используйте только ID собственной тестовой записи."
+      }
+    }
+  ]
+}
