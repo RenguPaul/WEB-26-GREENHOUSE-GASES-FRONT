@@ -1,74 +1,37 @@
-import { useEffect, useState } from 'react';
-import {
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
+import { useAppDispatch, useAppSelector } from '../app/hooks';
 import {
-  ApiError,
-  api,
-  type PublishedGas,
-} from '../api/client';
-
+  loadFeed,
+  toggleGasLike,
+} from '../features/gases/gasesSlice';
+import { toMediaUrl } from '../shared/api/http';
 
 export function FeedPage() {
-  const [gases, setGases] = useState<PublishedGas[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const [searchParams, setSearchParams] =
-    useSearchParams();
-
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const { feed: gases, loading, error, source } =
+    useAppSelector((state) => state.gases);
+  const user = useAppSelector((state) => state.auth.user);
 
   const requestedId = Number(searchParams.get('gas'));
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadGases() {
-      try {
-        const data = await api.publishedGases();
-
-        if (!cancelled) {
-          setGases(data);
-          setError('');
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Не удалось загрузить ленту',
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadGases();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+    dispatch(loadFeed());
+  }, [dispatch]);
 
   const foundIndex = gases.findIndex(
     (item) => item.id === requestedId,
   );
-
   const activeIndex = foundIndex >= 0 ? foundIndex : 0;
   const gas = gases[activeIndex];
 
-
   const selectGas = (index: number) => {
-    if (!gases.length) {
-      return;
-    }
+    if (!gases.length) return;
 
     const wrappedIndex =
       (index + gases.length) % gases.length;
@@ -78,57 +41,34 @@ export function FeedPage() {
     });
   };
 
-
   const toggleLike = async () => {
-    if (!gas) {
+    if (!gas) return;
+
+    if (!user && source !== 'mock') {
+      navigate('/auth', {
+        state: { returnTo: `/?gas=${gas.id}` },
+      });
       return;
     }
 
-    const currentlyLiked = Boolean(gas.is_liked);
-    const nextValue: 0 | 1 =
-      currentlyLiked ? 0 : 1;
+    const result = await dispatch(
+      toggleGasLike({
+        id: gas.id,
+        liked: Boolean(gas.is_liked),
+      }),
+    );
 
-    try {
-      const result = await api.like(
-        gas.id,
-        nextValue,
-      );
-
-      setGases((current) =>
-        current.map((item) =>
-          item.id === gas.id
-            ? {
-                ...item,
-                is_liked: nextValue,
-                likes_count: result.likes_count,
-              }
-            : item,
-        ),
-      );
-    } catch (err) {
-      if (
-        err instanceof ApiError &&
-        err.status === 401
-      ) {
-        navigate('/auth', {
-          state: {
-            returnTo: `/?gas=${gas.id}`,
-          },
-        });
-
-        return;
-      }
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Не удалось изменить лайк',
-      );
+    if (
+      toggleGasLike.rejected.match(result) &&
+      !user
+    ) {
+      navigate('/auth', {
+        state: { returnTo: `/?gas=${gas.id}` },
+      });
     }
   };
 
-
-  if (loading) {
+  if (loading && !gas) {
     return (
       <main className="feed-media">
         <div className="feed-overlay">
@@ -138,22 +78,19 @@ export function FeedPage() {
     );
   }
 
-
   if (error && !gas) {
     return (
       <main className="empty-catalog">
         <p>{error}</p>
-
         <button
           className="primary-button"
-          onClick={() => window.location.reload()}
+          onClick={() => dispatch(loadFeed())}
         >
           Повторить
         </button>
       </main>
     );
   }
-
 
   if (!gas) {
     return (
@@ -163,50 +100,39 @@ export function FeedPage() {
     );
   }
 
+  const imageUrl = toMediaUrl(gas.image_url);
+  const videoUrl = toMediaUrl(gas.video_url);
 
   return (
     <main className="feed-media">
       {gas.video_url ? (
         <video
-          key={gas.video_url}
+          key={videoUrl}
           className="feed-video"
           autoPlay
           muted
           loop
           playsInline
-          poster={
-            gas.image_url ||
-            '/static/media/default-greenhouse.jpg'
-          }
+          poster={imageUrl}
           onError={(event) => {
             event.currentTarget.style.display = 'none';
           }}
         >
-          <source
-            src={gas.video_url}
-            type="video/mp4"
-          />
+          <source src={videoUrl} type="video/mp4" />
         </video>
       ) : (
         <img
           className="feed-video"
-          src={
-            gas.image_url ||
-            '/static/media/default-greenhouse.jpg'
-          }
+          src={imageUrl}
           alt={gas.name}
         />
       )}
 
       <div className="feed-overlay">
-        <div className="brand-name">
-          GREENHOUSE GASES
-        </div>
+        <div className="brand-name">GREENHOUSE GASES</div>
 
         <div className="feed-content">
-          <h1 className="feed-title">
-            {gas.name}
-          </h1>
+          <h1 className="feed-title">{gas.name}</h1>
 
           <div
             className="gas-chips"
@@ -239,13 +165,11 @@ export function FeedPage() {
 
             <div className="description-content">
               <div className="description-short">
-                {gas.short_description ||
-                  'Описание отсутствует.'}
+                {gas.short_description || 'Описание отсутствует.'}
               </div>
 
               <div className="description-full">
-                {gas.short_description ||
-                  'Описание отсутствует.'}
+                {gas.short_description || 'Описание отсутствует.'}
               </div>
 
               <label
@@ -268,9 +192,7 @@ export function FeedPage() {
               className="next-button"
               aria-label="Следующий газ"
               title="Следующий газ"
-              onClick={() =>
-                selectGas(activeIndex + 1)
-              }
+              onClick={() => selectGas(activeIndex + 1)}
             >
               →
             </button>
@@ -282,20 +204,14 @@ export function FeedPage() {
             <div className="feed-info-value">
               {gas.concentration_ppm ?? '—'}
             </div>
-
-            <div className="feed-info-label">
-              ppm
-            </div>
+            <div className="feed-info-label">ppm</div>
           </div>
 
           <div className="feed-info-item">
             <div className="feed-info-value">
               {gas.global_warming_potential_100y ?? '—'}
             </div>
-
-            <div className="feed-info-label">
-              GWP100
-            </div>
+            <div className="feed-info-label">GWP100</div>
           </div>
 
           <div className="feed-info-item">
@@ -303,15 +219,10 @@ export function FeedPage() {
               {gas.temperature_change_c == null
                 ? '—'
                 : `${
-                    gas.temperature_change_c > 0
-                      ? '+'
-                      : ''
+                    gas.temperature_change_c > 0 ? '+' : ''
                   }${gas.temperature_change_c.toFixed(1)}`}
             </div>
-
-            <div className="feed-info-label">
-              °C
-            </div>
+            <div className="feed-info-label">°C</div>
           </div>
 
           <button
@@ -323,10 +234,7 @@ export function FeedPage() {
             <span className="heart">
               {gas.is_liked ? '♥' : '♡'}
             </span>
-
-            <span className="like-count">
-              {gas.likes_count}
-            </span>
+            <span className="like-count">{gas.likes_count}</span>
           </button>
         </div>
       </div>

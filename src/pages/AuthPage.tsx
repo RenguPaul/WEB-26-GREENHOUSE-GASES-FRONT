@@ -1,8 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../api/client';
+
+import { useAppDispatch } from '../app/hooks';
+import {
+  loginRequest,
+  registerRequest,
+} from '../features/auth/authApi';
+import { loginSuccess } from '../features/auth/authSlice';
+import { clearGases } from '../features/gases/gasesSlice';
 
 export function AuthPage() {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -14,24 +22,28 @@ export function AuthPage() {
 
   const returnTo =
     (location.state as { returnTo?: string } | null)
-      ?.returnTo || '/add';
+      ?.returnTo || '/';
 
   const submit = async (
     event: FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
-    console.log('AUTH SUBMIT STARTED');
-    console.log('Username:', username);
 
     setError('');
     setLoading(true);
 
     try {
       if (isRegister) {
-        await api.register(username.trim(), password);
+        await registerRequest(username.trim(), password);
       }
 
-      await api.login(username.trim(), password);
+      const user = await loginRequest(
+        username.trim(),
+        password,
+      );
+
+      dispatch(loginSuccess(user));
+      dispatch(clearGases());
 
       navigate(returnTo, { replace: true });
     } catch (err) {
@@ -49,13 +61,8 @@ export function AuthPage() {
     <main className="add-content">
       <header className="page-header">
         <div className="page-header-content">
-          <div className="page-label">
-            GREENHOUSE GASES
-          </div>
-
-          <h1>
-            {isRegister ? 'Регистрация' : 'Вход'}
-          </h1>
+          <div className="page-label">GREENHOUSE GASES</div>
+          <h1>{isRegister ? 'Регистрация' : 'Вход'}</h1>
         </div>
       </header>
 
@@ -67,16 +74,13 @@ export function AuthPage() {
         </h2>
 
         {error && (
-          <p className="form-notice" role="alert">
+          <p className="form-notice error-notice" role="alert">
             {error}
           </p>
         )}
 
         <form onSubmit={submit}>
-          <label
-            className="field-label"
-            htmlFor="username"
-          >
+          <label className="field-label" htmlFor="username">
             Имя пользователя
           </label>
 
@@ -94,10 +98,7 @@ export function AuthPage() {
             required
           />
 
-          <label
-            className="field-label"
-            htmlFor="password"
-          >
+          <label className="field-label" htmlFor="password">
             Пароль
           </label>
 
@@ -112,9 +113,7 @@ export function AuthPage() {
             minLength={isRegister ? 8 : 1}
             maxLength={128}
             autoComplete={
-              isRegister
-                ? 'new-password'
-                : 'current-password'
+              isRegister ? 'new-password' : 'current-password'
             }
             required
           />

@@ -1,65 +1,48 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import {
-  ApiError,
-  api,
-  type CatalogGas,
-} from '../api/client';
-
+import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { GasCard } from '../components/GasCard';
+import {
+  loadCatalog,
+  removeGas,
+} from '../features/gases/gasesSlice';
+import { setFilter } from '../features/filters/filterSlice';
 import type { GreenhouseGas } from '../types/greenhouse';
 
 export function CatalogPage() {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const [gases, setGases] = useState<CatalogGas[]>([]);
-  const [concentration, setConcentration] = useState(1000);
+  const { catalog: gases, loading, error } =
+    useAppSelector((state) => state.gases);
 
-  const [appliedConcentration, setAppliedConcentration] =
-    useState<number | undefined>(undefined);
+  const filters = useAppSelector((state) => state.filters);
+  const user = useAppSelector((state) => state.auth.user);
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    dispatch(
+      loadCatalog({
+        name: filters.name,
+        concentration: filters.concentrationLimit,
+      }),
+    );
+  }, [dispatch]);
 
-    async function loadCatalog() {
-      setLoading(true);
-      setError('');
+  const applyFilter = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-      try {
-        const data = await api.catalog(appliedConcentration);
+    dispatch(
+      loadCatalog({
+        name: filters.name,
+        concentration: filters.concentrationLimit,
+      }),
+    );
+  };
 
-        if (!cancelled) {
-          setGases(data);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Не удалось загрузить каталог',
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadCatalog();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [appliedConcentration]);
-
-  const openGas = (gas: CatalogGas) => {
+  const openGas = (gas: GreenhouseGas) => {
     navigate(`/?gas=${gas.id}`);
   };
 
@@ -74,49 +57,40 @@ export function CatalogPage() {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Удалить карточку «${gas.name}»?`,
-    );
+    if (!window.confirm(`Удалить карточку «${gas.name}»?`)) {
+      return;
+    }
 
-    if (!confirmed) {
+    if (!user) {
+      navigate('/auth', {
+        state: { returnTo: '/catalog' },
+      });
       return;
     }
 
     setDeletingId(id);
-    setError('');
 
-    try {
-      await api.deleteGas(id);
+    const result = await dispatch(removeGas(id));
 
-      setGases((current) =>
-        current.filter((item) => item.id !== id),
-      );
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+    if (removeGas.rejected.match(result)) {
+      if (
+        result.payload?.toLowerCase().includes('401') ||
+        result.error.message?.toLowerCase().includes('401')
+      ) {
         navigate('/auth', {
           state: { returnTo: '/catalog' },
         });
-        return;
       }
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Не удалось удалить карточку',
-      );
-    } finally {
-      setDeletingId(null);
     }
+
+    setDeletingId(null);
   };
 
   return (
     <>
       <header className="page-header">
         <div className="page-header-content">
-          <div className="page-label">
-            GREENHOUSE GASES
-          </div>
-
+          <div className="page-label">GREENHOUSE GASES</div>
           <h1>Каталог</h1>
         </div>
       </header>
@@ -125,13 +99,7 @@ export function CatalogPage() {
         <section className="filter-section">
           <h2>Фильтр</h2>
 
-          <form
-            className="filter-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setAppliedConcentration(concentration);
-            }}
-          >
+          <form className="filter-form" onSubmit={applyFilter}>
             <div className="filter-input-wrapper">
               <label htmlFor="concentration">
                 МАКСИМАЛЬНАЯ КОНЦЕНТРАЦИЯ
@@ -143,23 +111,27 @@ export function CatalogPage() {
                     id="concentration"
                     name="concentration"
                     type="range"
-                    min="0"
+                    min="1"
                     max="10000"
                     step="any"
-                    value={concentration}
+                    value={filters.concentrationLimit}
                     onChange={(event) =>
-                      setConcentration(
-                        Number(event.target.value),
+                      dispatch(
+                        setFilter({
+                          concentrationLimit: Number(
+                            event.target.value,
+                          ),
+                        }),
                       )
                     }
                   />
 
-                  <span>{concentration} ppm</span>
+                  <span>
+                    {filters.concentrationLimit} ppm
+                  </span>
                 </div>
 
-                <button type="submit">
-                  Фильтр
-                </button>
+                <button type="submit">Фильтр</button>
               </div>
 
               <div className="filter-value">

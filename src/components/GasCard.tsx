@@ -1,5 +1,5 @@
-
 import type { GreenhouseGas } from '../types/greenhouse';
+import { toMediaUrl } from '../shared/api/http';
 
 interface Props {
   gas: GreenhouseGas;
@@ -27,7 +27,7 @@ export function GasCard({
         <div className="prediction-image-wrapper">
           <img
             className="prediction-image"
-            src={gas.image_url || '/media/default-greenhouse.jpg'}
+            src={toMediaUrl(gas.image_url)}
             alt={gas.name}
             onError={(event) => {
               event.currentTarget.src =

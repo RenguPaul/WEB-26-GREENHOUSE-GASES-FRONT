@@ -3,6 +3,7 @@ import {
   useEffect,
   useState,
   type FormEvent,
+  useRef,
 } from 'react';
 
 import { useNavigate } from 'react-router-dom';
@@ -37,6 +38,9 @@ async function getDefaultFile(
 export function AddPage() {
   const navigate = useNavigate();
 
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+
   const [step, setStep] = useState<1 | 2>(1);
   const [draftId, setDraftId] = useState<number | null>(null);
 
@@ -68,14 +72,11 @@ export function AddPage() {
       try {
         const draft: DraftResponse | null = await api.myDraft();
 
-        if (!draft || cancelled) {
-          return;
-        }
+        if (!draft || cancelled) return;
 
         setDraftId(draft.id);
         setName(draft.name);
         setFormula(draft.formula || '');
-
         setDescription(draft.short_description || '');
 
         setConcentration(
@@ -104,7 +105,6 @@ export function AddPage() {
             replace: true,
             state: { returnTo: '/add' },
           });
-
           return;
         }
 
@@ -116,9 +116,7 @@ export function AddPage() {
           );
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
@@ -138,9 +136,7 @@ export function AddPage() {
     const url = URL.createObjectURL(image);
     setImagePreview(url);
 
-    return () => {
-      URL.revokeObjectURL(url);
-    };
+    return () => URL.revokeObjectURL(url);
   }, [image]);
 
   useEffect(() => {
@@ -152,9 +148,7 @@ export function AddPage() {
     const url = URL.createObjectURL(video);
     setVideoPreview(url);
 
-    return () => {
-      URL.revokeObjectURL(url);
-    };
+    return () => URL.revokeObjectURL(url);
   }, [video]);
 
   const calculate = (value: string) => {
@@ -177,9 +171,7 @@ export function AddPage() {
     );
   };
 
-  const createDraft = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const createDraft = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setError('');
@@ -217,21 +209,16 @@ export function AddPage() {
       });
 
       setDraftId(created.id);
-
       setImagePreview(created.image_url || DEFAULT_IMAGE);
       setVideoPreview(created.video_url || DEFAULT_VIDEO);
-
       setStep(2);
 
-      setNotice(
-        'Черновик сохранён. Заполните характеристики.',
-      );
+      setNotice('Черновик сохранён. Заполните характеристики.');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         navigate('/auth', {
           state: { returnTo: '/add' },
         });
-
         return;
       }
 
@@ -245,41 +232,27 @@ export function AddPage() {
     }
   };
 
-  const publish = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const publish = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setError('');
     setNotice('');
 
     if (draftId === null) {
-      setError(
-        'Черновик не найден. Вернитесь к первому шагу.',
-      );
+      setError('Черновик не найден. Вернитесь к первому шагу.');
       return;
     }
 
     const concentrationValue = Number(concentration);
     const gwpValue = Number(gwp);
 
-    if (
-      !Number.isFinite(concentrationValue) ||
-      concentrationValue <= 0
-    ) {
-      setError(
-        'Концентрация должна быть больше нуля.',
-      );
+    if (!Number.isFinite(concentrationValue) || concentrationValue <= 0) {
+      setError('Концентрация должна быть больше нуля.');
       return;
     }
 
-    if (
-      !Number.isFinite(gwpValue) ||
-      gwpValue < 0
-    ) {
-      setError(
-        'GWP100 должен быть неотрицательным числом.',
-      );
+    if (!Number.isFinite(gwpValue) || gwpValue < 0) {
+      setError('GWP100 должен быть неотрицательным числом.');
       return;
     }
 
@@ -293,14 +266,12 @@ export function AddPage() {
       });
 
       setNotice('Парниковый газ успешно опубликован!');
-
       navigate('/');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         navigate('/auth', {
           state: { returnTo: '/add' },
         });
-
         return;
       }
 
@@ -326,10 +297,7 @@ export function AddPage() {
     <>
       <header className="page-header">
         <div className="page-header-content">
-          <div className="page-label">
-            GREENHOUSE GASES
-          </div>
-
+          <div className="page-label">GREENHOUSE GASES</div>
           <h1>Новая заявка</h1>
         </div>
 
@@ -340,15 +308,11 @@ export function AddPage() {
 
       <main className="add-content">
         {notice && (
-          <p className="form-notice" role="status">
-            {notice}
-          </p>
+          <p className="form-notice" role="status">{notice}</p>
         )}
 
         {error && (
-          <p className="form-notice error-notice" role="alert">
-            {error}
-          </p>
+          <p className="form-notice error-notice" role="alert">{error}</p>
         )}
 
         {step === 1 && (
@@ -356,10 +320,7 @@ export function AddPage() {
             <h2>Основная информация</h2>
 
             <form onSubmit={createDraft}>
-              <label
-                className="field-label"
-                htmlFor="name"
-              >
+              <label className="field-label" htmlFor="name">
                 Название парникового газа
               </label>
 
@@ -367,18 +328,13 @@ export function AddPage() {
                 id="name"
                 className="field-input"
                 value={name}
-                onChange={(event) =>
-                  setName(event.target.value)
-                }
+                onChange={(event) => setName(event.target.value)}
                 placeholder="Например, Углекислый газ"
                 maxLength={255}
                 required
               />
 
-              <label
-                className="field-label"
-                htmlFor="formula"
-              >
+              <label className="field-label" htmlFor="formula">
                 Химическая формула
               </label>
 
@@ -386,78 +342,81 @@ export function AddPage() {
                 id="formula"
                 className="field-input"
                 value={formula}
-                onChange={(event) =>
-                  setFormula(event.target.value)
-                }
+                onChange={(event) => setFormula(event.target.value)}
                 placeholder="Например, CO₂"
                 maxLength={50}
               />
 
               <h2>Медиафайлы</h2>
 
-              <label
-                className="field-label"
-                htmlFor="image"
-              >
-                Фотография
-              </label>
-
-              <img
-                className="request-upload-media"
-                src={imagePreview}
-                alt="Предпросмотр фотографии"
-                onError={(event) => {
-                  event.currentTarget.src = DEFAULT_IMAGE;
-                }}
-              />
-
               <input
+                ref={imageInputRef}
                 id="image"
-                className="field-input"
                 type="file"
                 accept="image/*"
+                hidden
                 onChange={(event) => {
-                  setImage(
-                    event.currentTarget.files?.[0] || null,
-                  );
+                  setImage(event.currentTarget.files?.[0] || null);
                 }}
               />
 
-              <label
-                className="field-label"
-                htmlFor="video"
+              <button
+                type="button"
+                className="media-upload-card"
+                onClick={() => imageInputRef.current?.click()}
+                aria-label="Добавить фотографию"
               >
-                Видео
-              </label>
-
-              <video
-                className="request-upload-media"
-                src={videoPreview}
-                autoPlay
-                muted
-                loop
-                playsInline
-                controls
-                onError={(event) => {
-                  event.currentTarget.src = DEFAULT_VIDEO;
-                }}
-              />
+                <img
+                  className="request-upload-media"
+                  src={imagePreview}
+                  alt="Предпросмотр фотографии"
+                  onError={(event) => {
+                    event.currentTarget.src = DEFAULT_IMAGE;
+                  }}
+                />
+                <span className="media-upload-overlay">
+                  <span className="media-upload-plus">+</span>
+                  <span>{image ? 'Изменить фото' : 'Добавить фото'}</span>
+                </span>
+              </button>
 
               <input
+                ref={videoInputRef}
                 id="video"
-                className="field-input"
                 type="file"
                 accept="video/*"
+                hidden
                 onChange={(event) => {
-                  setVideo(
-                    event.currentTarget.files?.[0] || null,
-                  );
+                  setVideo(event.currentTarget.files?.[0] || null);
                 }}
               />
 
+              <button
+                type="button"
+                className="media-upload-card"
+                onClick={() => videoInputRef.current?.click()}
+                aria-label="Добавить видео"
+              >
+                <video
+                  className="request-upload-media"
+                  src={videoPreview}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  onError={(event) => {
+                    event.currentTarget.src = DEFAULT_VIDEO;
+                  }}
+                />
+                <span className="media-upload-overlay">
+                  <span className="media-upload-plus">+</span>
+                  <span>{video ? 'Изменить видео' : 'Добавить видео'}</span>
+                </span>
+              </button>
+
               <p className="draft-caption">
-                Если не выбрать собственные медиафайлы,
-                будут использованы изображения и видео по умолчанию.
+                Нажмите на фотографию или видео, чтобы выбрать свой файл.
+                Если ничего не менять, останутся медиафайлы по умолчанию.
               </p>
 
               <button
@@ -465,9 +424,7 @@ export function AddPage() {
                 className="primary-button"
                 disabled={submitting}
               >
-                {submitting
-                  ? 'Сохраняем...'
-                  : 'Далее'}
+                {submitting ? 'Сохраняем...' : 'Далее'}
               </button>
             </form>
           </section>
@@ -478,15 +435,11 @@ export function AddPage() {
             <h2>Характеристики газа</h2>
 
             <p className="draft-caption">
-              Черновик №{draftId} сохранён.
-              Заполните оставшиеся данные.
+              Черновик №{draftId} сохранён. Заполните оставшиеся данные.
             </p>
 
             <form onSubmit={publish}>
-              <label
-                className="field-label"
-                htmlFor="short_description"
-              >
+              <label className="field-label" htmlFor="short_description">
                 Краткое описание
               </label>
 
@@ -494,16 +447,11 @@ export function AddPage() {
                 id="short_description"
                 className="field-input field-textarea"
                 value={description}
-                onChange={(event) =>
-                  setDescription(event.target.value)
-                }
+                onChange={(event) => setDescription(event.target.value)}
                 placeholder="Опишите происхождение и влияние газа"
               />
 
-              <label
-                className="field-label"
-                htmlFor="concentration"
-              >
+              <label className="field-label" htmlFor="concentration">
                 Концентрация, ppm
               </label>
 
@@ -521,10 +469,7 @@ export function AddPage() {
                 required
               />
 
-              <label
-                className="field-label"
-                htmlFor="gwp"
-              >
+              <label className="field-label" htmlFor="gwp">
                 Потенциал глобального потепления GWP100
               </label>
 
@@ -535,9 +480,7 @@ export function AddPage() {
                 min="0"
                 step="any"
                 value={gwp}
-                onChange={(event) =>
-                  setGwp(event.target.value)
-                }
+                onChange={(event) => setGwp(event.target.value)}
                 required
               />
 
@@ -553,8 +496,7 @@ export function AddPage() {
                 </strong>
 
                 <p>
-                  ΔT = 3 × log₂(C / 280), где C —
-                  концентрация в ppm.
+                  ΔT = 3 × log₂(C / 280), где C — концентрация в ppm.
                 </p>
               </div>
 
@@ -563,9 +505,7 @@ export function AddPage() {
                 className="primary-button"
                 disabled={submitting}
               >
-                {submitting
-                  ? 'Публикуем...'
-                  : 'Опубликовать'}
+                {submitting ? 'Публикуем...' : 'Опубликовать'}
               </button>
 
               <button

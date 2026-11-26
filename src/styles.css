@@ -1,3 +1,8 @@
+
+/* =========================================
+   GLOBAL
+========================================= */
+
 * {
   box-sizing: border-box;
 }
@@ -23,39 +28,49 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font-family: inherit;
 }
 
-/* PHONE */
+button {
+  cursor: pointer;
+}
+
+/* =========================================
+   PHONE SCREEN
+========================================= */
 
 .phone-screen {
-  width: 390px;
-  min-height: 844px;
-  margin: 0 auto;
   position: relative;
+  width: min(480px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
   overflow: hidden;
   background: #fff;
 }
 
 .light-screen {
+  min-height: 100vh;
   background: #f2f6f8;
-  min-height: 844px;
 }
 
-/* FEED */
+/* =========================================
+   FEED
+========================================= */
 
 .feed-media {
-  height: 780px;
   position: relative;
+  height: calc(100vh - 64px);
+  min-height: 620px;
   overflow: hidden;
   background: #3b5469;
 }
 
 .feed-video {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   object-fit: cover;
 }
 
@@ -95,7 +110,9 @@ textarea {
   line-height: 1.15;
 }
 
-/* GAS */
+/* =========================================
+   GAS CHIPS
+========================================= */
 
 .gas-chips {
   display: flex;
@@ -121,12 +138,14 @@ textarea {
   color: #011837;
 }
 
-/* DESCRIPTION */
+/* =========================================
+   DESCRIPTION
+========================================= */
 
 .feed-description {
   position: relative;
-  margin: 0;
   max-width: 72%;
+  margin: 0;
   color: #fff;
   font-size: 13px;
   line-height: 1.35;
@@ -146,9 +165,9 @@ textarea {
 
 .description-short {
   display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  overflow: hidden;
   color: #fff;
 }
 
@@ -199,15 +218,17 @@ textarea {
   display: block;
 }
 
-/* NEXT BUTTON */
+/* =========================================
+   NEXT BUTTON
+========================================= */
 
 .next-button {
   position: absolute;
   right: -48px;
   bottom: 0;
+  display: flex;
   width: 32px;
   height: 32px;
-  display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -218,7 +239,6 @@ textarea {
   font-size: 28px;
   font-weight: 400;
   line-height: 1;
-  text-decoration: none;
   cursor: pointer;
   transition: color .2s ease, transform .2s ease;
 }
@@ -230,7 +250,9 @@ textarea {
   transform: translateX(3px);
 }
 
-/* FEED INFO */
+/* =========================================
+   FEED INFORMATION
+========================================= */
 
 .feed-info {
   position: absolute;
@@ -260,7 +282,9 @@ textarea {
   text-transform: uppercase;
 }
 
-/* LIKES */
+/* =========================================
+   LIKES
+========================================= */
 
 .like-row {
   display: flex;
@@ -288,7 +312,9 @@ textarea {
   line-height: 1;
 }
 
-/* MAIN BUTTONS */
+/* =========================================
+   BUTTONS
+========================================= */
 
 .primary-button,
 .add-button {
@@ -325,7 +351,9 @@ textarea {
   transform: none;
 }
 
-/* BOTTOM NAVIGATION */
+/* =========================================
+   BOTTOM NAVIGATION
+========================================= */
 
 .bottom-nav {
   position: absolute;
@@ -333,30 +361,30 @@ textarea {
   right: 0;
   bottom: 0;
   z-index: 100;
+  display: flex;
   width: 100%;
   height: 64px;
-  display: flex;
   align-items: stretch;
+  padding: 0;
+  margin: 0;
   background: #011837;
   border: 0;
   border-radius: 0;
-  padding: 0;
-  margin: 0;
 }
 
 .nav-item {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  padding: 0;
+  margin: 0;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 0;
-  margin: 0;
   color: #34e1f4;
   text-align: center;
   text-decoration: none;
@@ -370,8 +398,8 @@ textarea {
   display: block;
   width: auto;
   height: auto;
-  margin: 0;
   padding: 0;
+  margin: 0;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -384,8 +412,8 @@ textarea {
 
 .nav-label {
   display: block;
-  margin: 0;
   padding: 0;
+  margin: 0;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -421,14 +449,16 @@ textarea {
   transform: scale(1.08);
 }
 
-/* PAGE HEADER */
+/* =========================================
+   PAGE HEADER
+========================================= */
 
 .page-header {
-  padding: 28px 22px 18px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding: 28px 22px 18px;
 }
 
 .page-header-content {
@@ -459,7 +489,9 @@ textarea {
   font-weight: 700;
 }
 
-/* ADD PAGE */
+/* =========================================
+   ADD PAGE
+========================================= */
 
 .add-content {
   padding: 0 22px 84px;
@@ -475,6 +507,85 @@ textarea {
   font-size: 16px;
 }
 
+/* =========================================
+   MEDIA UPLOAD
+========================================= */
+
+.media-upload-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 240px;
+  padding: 0;
+  margin: 8px 0 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #dce5e8;
+  cursor: pointer;
+  text-align: center;
+}
+
+.media-upload-card .request-upload-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  margin: 0;
+  background: #dce5e8;
+}
+
+.media-upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: rgba(1, 24, 55, .42);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: background .2s ease;
+}
+
+.media-upload-card:hover .media-upload-overlay {
+  background: rgba(1, 24, 55, .58);
+}
+
+.media-upload-plus {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.media-upload-card:focus-visible {
+  outline: 3px solid #34e1f4;
+  outline-offset: 3px;
+}
+
+.request-upload-media {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  margin: 10px 0;
+  background: #fff;
+}
+
+/* Старые универсальные стили загрузки */
+
 .upload-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -483,9 +594,9 @@ textarea {
 
 .upload-box {
   position: relative;
+  display: flex;
   width: 100%;
   height: 170px;
-  display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -499,15 +610,6 @@ textarea {
 .upload-box:hover {
   border-color: #00818f;
   transform: translateY(-1px);
-}
-
-.request-upload-media {
-  display: block;
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  margin: 10px 0;
-  background: #fff;
 }
 
 .upload-box .request-upload-media {
@@ -554,7 +656,9 @@ textarea {
   opacity: 0;
 }
 
-/* FORM */
+/* =========================================
+   FORM FIELDS
+========================================= */
 
 .field-label {
   display: block;
@@ -585,6 +689,15 @@ textarea {
   resize: vertical;
 }
 
+.field-input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   NOTICES
+========================================= */
+
 .form-notice {
   margin: 0 0 14px;
   padding: 10px;
@@ -598,7 +711,15 @@ textarea {
   color: #9b1c1c;
 }
 
-/* RESULT */
+.draft-caption {
+  margin: 12px 0;
+  color: #00357a;
+  font-size: 14px;
+}
+
+/* =========================================
+   TEMPERATURE RESULT
+========================================= */
 
 .result-card {
   margin-bottom: 20px;
@@ -629,7 +750,9 @@ textarea {
   line-height: 1.4;
 }
 
-/* CATALOG */
+/* =========================================
+   CATALOG
+========================================= */
 
 .tile-content {
   padding: 0 18px 84px;
@@ -664,19 +787,19 @@ textarea {
 }
 
 .filter-row {
-  width: 100%;
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 8px;
 }
 
 .input-with-unit {
-  flex: 1 1 auto;
   display: flex;
-  align-items: center;
+  flex: 1 1 auto;
   width: 100%;
   min-width: 0;
   height: 38px;
+  align-items: center;
   overflow: visible;
   border: 1px solid #ccd7dd;
   border-radius: 10px;
@@ -685,8 +808,8 @@ textarea {
 
 .input-with-unit input {
   flex: 1 1 auto;
-  min-width: 0;
   width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 8px 10px;
   border: 0;
@@ -694,12 +817,12 @@ textarea {
   color: #3b5469;
 }
 
-.input-with-unit input[type=range] {
+.input-with-unit input[type="range"] {
   display: block;
   flex: 1 1 auto;
-  min-width: 0;
   width: 100%;
   height: 20px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -711,35 +834,35 @@ textarea {
   cursor: pointer;
 }
 
-.input-with-unit input[type=range]::-webkit-slider-runnable-track {
+.input-with-unit input[type="range"]::-webkit-slider-runnable-track {
   width: 100%;
   height: 4px;
-  background: #ccd7dd;
   border: 0;
   border-radius: 2px;
+  background: #ccd7dd;
 }
 
-.input-with-unit input[type=range]::-webkit-slider-thumb {
+.input-with-unit input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   margin-top: -6px;
-  appearance: none;
-  -webkit-appearance: none;
   border: 0;
   border-radius: 50%;
   background: #00818f;
+  appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
 }
 
-.input-with-unit input[type=range]::-moz-range-track {
+.input-with-unit input[type="range"]::-moz-range-track {
   width: 100%;
   height: 4px;
-  background: #ccd7dd;
   border: 0;
   border-radius: 2px;
+  background: #ccd7dd;
 }
 
-.input-with-unit input[type=range]::-moz-range-thumb {
+.input-with-unit input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border: 0;
@@ -786,31 +909,33 @@ textarea {
   font-weight: 700;
 }
 
-/* CATALOG CARDS */
+/* =========================================
+   CATALOG CARDS
+========================================= */
 
 .tile-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
   width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
+  gap: 12px;
 }
 
 .prediction-card-container {
-  min-width: 0;
-  width: 100%;
-  height: 100%;
   display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
   flex-direction: column;
   gap: 8px;
 }
 
 .prediction-card {
   display: flex;
-  flex-direction: column;
   width: 100%;
   min-width: 0;
   height: 100%;
+  flex-direction: column;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -848,10 +973,10 @@ textarea {
 
 .prediction-card-content {
   display: flex;
-  flex-direction: column;
-  flex: 1;
   width: 100%;
   min-width: 0;
+  flex: 1;
+  flex-direction: column;
   padding: 10px;
 }
 
@@ -907,14 +1032,41 @@ textarea {
   font-size: 13px;
 }
 
-/* AUTHENTICATION */
+/* =========================================
+   DELETE BUTTON
+========================================= */
+
+.delete-card-button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 0;
+  background: #c62828;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.delete-card-button:hover {
+  background: #a91f1f;
+}
+
+.delete-card-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
 
 .auth-switch {
   display: block;
   width: 100%;
   margin-top: 16px;
   padding: 12px;
-  border: none;
+  border: 0;
   background: transparent;
   color: #00357a;
   font: inherit;
@@ -926,26 +1078,17 @@ textarea {
   text-decoration: underline;
 }
 
-.draft-caption {
-  margin: 12px 0;
-  color: #00357a;
-  font-size: 14px;
-}
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-.field-input:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   .phone-screen {
     width: 100%;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 390px) {
   .page-header {
     padding-left: 16px;
     padding-right: 16px;
@@ -964,25 +1107,23 @@ textarea {
   .tile-grid {
     gap: 8px;
   }
+
+  .media-upload-card {
+    height: 220px;
+  }
 }
 
-.delete-card-button {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 14px;
-  border: none;
-  background: #c62828;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
+@media (max-height: 720px) {
+  .feed-media {
+    min-height: 560px;
+  }
 
-.delete-card-button:hover {
-  background: #a91f1f;
-}
+  .page-header {
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
 
-.delete-card-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  .media-upload-card {
+    height: 200px;
+  }
 }
