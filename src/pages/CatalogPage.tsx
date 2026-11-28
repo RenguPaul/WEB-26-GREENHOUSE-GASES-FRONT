@@ -1,27 +1,56 @@
-import { useEffect, useState } from 'react';
+
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import {
+  useAppDispatch,
+  useAppSelector,
+} from '../app/hooks';
+
 import { GasCard } from '../components/GasCard';
+
 import {
   loadCatalog,
   removeGas,
 } from '../features/gases/gasesSlice';
+
 import { setFilter } from '../features/filters/filterSlice';
+
 import type { GreenhouseGas } from '../types/greenhouse';
 
 export function CatalogPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { catalog: gases, loading, error } =
-    useAppSelector((state) => state.gases);
+  // Список записей из Redux.
+  const gases = useAppSelector(
+    (state) => state.gases.catalog,
+  );
 
-  const filters = useAppSelector((state) => state.filters);
-  const user = useAppSelector((state) => state.auth.user);
+  // Состояние загрузки каталога.
+  const loading = useAppSelector(
+    (state) => state.gases.catalogLoading,
+  );
 
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  // Ошибка загрузки или удаления.
+  const error = useAppSelector(
+    (state) => state.gases.catalogError,
+  );
 
+  // Фильтры хранятся в Redux.
+  const filters = useAppSelector(
+    (state) => state.filters,
+  );
+
+  const user = useAppSelector(
+    (state) => state.auth.user,
+  );
+
+  // Локально храним только ID удаляемой карточки.
+  const [deletingId, setDeletingId] =
+    useState<number | null>(null);
+
+  // Первичная загрузка каталога.
   useEffect(() => {
     dispatch(
       loadCatalog({
@@ -31,7 +60,10 @@ export function CatalogPage() {
     );
   }, [dispatch]);
 
-  const applyFilter = (event: React.FormEvent<HTMLFormElement>) => {
+  // Применение фильтров.
+  const applyFilter = (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
 
     dispatch(
@@ -42,12 +74,16 @@ export function CatalogPage() {
     );
   };
 
+  // Переход к выбранному газу в ленте.
   const openGas = (gas: GreenhouseGas) => {
     navigate(`/?gas=${gas.id}`);
   };
 
+  // Удаление собственной записи.
   const deleteGas = async (id: number) => {
-    const gas = gases.find((item) => item.id === id);
+    const gas = gases.find(
+      (item) => item.id === id,
+    );
 
     if (
       !gas ||
@@ -57,40 +93,62 @@ export function CatalogPage() {
       return;
     }
 
-    if (!window.confirm(`Удалить карточку «${gas.name}»?`)) {
+    const confirmed = window.confirm(
+      `Удалить карточку «${gas.name}»?`,
+    );
+
+    if (!confirmed) {
       return;
     }
 
+    // Для удаления необходима авторизация.
     if (!user) {
       navigate('/auth', {
-        state: { returnTo: '/catalog' },
+        state: {
+          returnTo: '/catalog',
+        },
       });
+
       return;
     }
 
     setDeletingId(id);
 
-    const result = await dispatch(removeGas(id));
+    try {
+      const result = await dispatch(removeGas(id));
 
-    if (removeGas.rejected.match(result)) {
-      if (
-        result.payload?.toLowerCase().includes('401') ||
-        result.error.message?.toLowerCase().includes('401')
-      ) {
-        navigate('/auth', {
-          state: { returnTo: '/catalog' },
-        });
+      if (removeGas.rejected.match(result)) {
+        const message = (
+          result.payload ??
+          result.error.message ??
+          ''
+        ).toLowerCase();
+
+        if (
+          message.includes('401') ||
+          message.includes('unauthorized') ||
+          message.includes('авторизац')
+        ) {
+          navigate('/auth', {
+            state: {
+              returnTo: '/catalog',
+            },
+          });
+        }
       }
+    } finally {
+      setDeletingId(null);
     }
-
-    setDeletingId(null);
   };
 
   return (
     <>
       <header className="page-header">
         <div className="page-header-content">
-          <div className="page-label">GREENHOUSE GASES</div>
+          <div className="page-label">
+            GREENHOUSE GASES
+          </div>
+
           <h1>Каталог</h1>
         </div>
       </header>
@@ -99,7 +157,10 @@ export function CatalogPage() {
         <section className="filter-section">
           <h2>Фильтр</h2>
 
-          <form className="filter-form" onSubmit={applyFilter}>
+          <form
+            className="filter-form"
+            onSubmit={applyFilter}
+          >
             <div className="filter-input-wrapper">
               <label htmlFor="concentration">
                 МАКСИМАЛЬНАЯ КОНЦЕНТРАЦИЯ
@@ -115,15 +176,15 @@ export function CatalogPage() {
                     max="10000"
                     step="any"
                     value={filters.concentrationLimit}
-                    onChange={(event) =>
+                    onChange={(event) => {
                       dispatch(
                         setFilter({
                           concentrationLimit: Number(
                             event.target.value,
                           ),
                         }),
-                      )
-                    }
+                      );
+                    }}
                   />
 
                   <span>
@@ -131,7 +192,9 @@ export function CatalogPage() {
                   </span>
                 </div>
 
-                <button type="submit">Фильтр</button>
+                <button type="submit">
+                  Фильтр
+                </button>
               </div>
 
               <div className="filter-value">
@@ -154,7 +217,7 @@ export function CatalogPage() {
           <p>Загружаем каталог...</p>
         ) : (
           <section className="tile-grid">
-            {gases.length ? (
+            {gases.length > 0 ? (
               gases.map((gas) => {
                 const cardGas: GreenhouseGas = {
                   ...gas,

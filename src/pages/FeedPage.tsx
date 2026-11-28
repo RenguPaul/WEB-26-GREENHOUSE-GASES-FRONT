@@ -1,11 +1,20 @@
-import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useEffect } from 'react';
+import {
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+
+import {
+  useAppDispatch,
+  useAppSelector,
+} from '../app/hooks';
+
 import {
   loadFeed,
   toggleGasLike,
 } from '../features/gases/gasesSlice';
+
 import { toMediaUrl } from '../shared/api/http';
 
 export function FeedPage() {
@@ -14,9 +23,20 @@ export function FeedPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { feed: gases, loading, error, source } =
-    useAppSelector((state) => state.gases);
-  const user = useAppSelector((state) => state.auth.user);
+  const gases = useAppSelector((state) => state.gases.feed);
+  const loading = useAppSelector(
+    (state) => state.gases.feedLoading,
+  );
+  const error = useAppSelector(
+    (state) => state.gases.feedError,
+  );
+  const source = useAppSelector(
+    (state) => state.gases.source,
+  );
+
+  const user = useAppSelector(
+    (state) => state.auth.user,
+  );
 
   const requestedId = Number(searchParams.get('gas'));
 
@@ -27,11 +47,14 @@ export function FeedPage() {
   const foundIndex = gases.findIndex(
     (item) => item.id === requestedId,
   );
+
   const activeIndex = foundIndex >= 0 ? foundIndex : 0;
   const gas = gases[activeIndex];
 
   const selectGas = (index: number) => {
-    if (!gases.length) return;
+    if (!gases.length) {
+      return;
+    }
 
     const wrappedIndex =
       (index + gases.length) % gases.length;
@@ -42,12 +65,17 @@ export function FeedPage() {
   };
 
   const toggleLike = async () => {
-    if (!gas) return;
+    if (!gas) {
+      return;
+    }
 
     if (!user && source !== 'mock') {
       navigate('/auth', {
-        state: { returnTo: `/?gas=${gas.id}` },
+        state: {
+          returnTo: `/?gas=${gas.id}`,
+        },
       });
+
       return;
     }
 
@@ -63,7 +91,9 @@ export function FeedPage() {
       !user
     ) {
       navigate('/auth', {
-        state: { returnTo: `/?gas=${gas.id}` },
+        state: {
+          returnTo: `/?gas=${gas.id}`,
+        },
       });
     }
   };
@@ -82,8 +112,10 @@ export function FeedPage() {
     return (
       <main className="empty-catalog">
         <p>{error}</p>
+
         <button
           className="primary-button"
+          type="button"
           onClick={() => dispatch(loadFeed())}
         >
           Повторить
@@ -118,7 +150,10 @@ export function FeedPage() {
             event.currentTarget.style.display = 'none';
           }}
         >
-          <source src={videoUrl} type="video/mp4" />
+          <source
+            src={videoUrl}
+            type="video/mp4"
+          />
         </video>
       ) : (
         <img
@@ -129,10 +164,14 @@ export function FeedPage() {
       )}
 
       <div className="feed-overlay">
-        <div className="brand-name">GREENHOUSE GASES</div>
+        <div className="brand-name">
+          GREENHOUSE GASES
+        </div>
 
         <div className="feed-content">
-          <h1 className="feed-title">{gas.name}</h1>
+          <h1 className="feed-title">
+            {gas.name}
+          </h1>
 
           <div
             className="gas-chips"
@@ -165,11 +204,13 @@ export function FeedPage() {
 
             <div className="description-content">
               <div className="description-short">
-                {gas.short_description || 'Описание отсутствует.'}
+                {gas.short_description ||
+                  'Описание отсутствует.'}
               </div>
 
               <div className="description-full">
-                {gas.short_description || 'Описание отсутствует.'}
+                {gas.short_description ||
+                  'Описание отсутствует.'}
               </div>
 
               <label
@@ -204,14 +245,20 @@ export function FeedPage() {
             <div className="feed-info-value">
               {gas.concentration_ppm ?? '—'}
             </div>
-            <div className="feed-info-label">ppm</div>
+
+            <div className="feed-info-label">
+              ppm
+            </div>
           </div>
 
           <div className="feed-info-item">
             <div className="feed-info-value">
               {gas.global_warming_potential_100y ?? '—'}
             </div>
-            <div className="feed-info-label">GWP100</div>
+
+            <div className="feed-info-label">
+              GWP100
+            </div>
           </div>
 
           <div className="feed-info-item">
@@ -219,10 +266,15 @@ export function FeedPage() {
               {gas.temperature_change_c == null
                 ? '—'
                 : `${
-                    gas.temperature_change_c > 0 ? '+' : ''
+                    gas.temperature_change_c > 0
+                      ? '+'
+                      : ''
                   }${gas.temperature_change_c.toFixed(1)}`}
             </div>
-            <div className="feed-info-label">°C</div>
+
+            <div className="feed-info-label">
+              °C
+            </div>
           </div>
 
           <button
@@ -234,7 +286,10 @@ export function FeedPage() {
             <span className="heart">
               {gas.is_liked ? '♥' : '♡'}
             </span>
-            <span className="like-count">{gas.likes_count}</span>
+
+            <span className="like-count">
+              {gas.likes_count}
+            </span>
           </button>
         </div>
       </div>

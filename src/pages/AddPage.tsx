@@ -63,8 +63,6 @@ export function AddPage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
-  const [result, setResult] = useState<number | null>(null);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -151,26 +149,6 @@ export function AddPage() {
     return () => URL.revokeObjectURL(url);
   }, [video]);
 
-  const calculate = (value: string) => {
-    const concentrationValue = Number(value);
-
-    if (!value || !Number.isFinite(concentrationValue)) {
-      setResult(null);
-      return;
-    }
-
-    if (concentrationValue <= 0) {
-      setResult(0);
-      return;
-    }
-
-    setResult(
-      Number(
-        (3 * Math.log2(concentrationValue / 280)).toFixed(1),
-      ),
-    );
-  };
-
   const createDraft = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -251,8 +229,8 @@ export function AddPage() {
       return;
     }
 
-    if (!Number.isFinite(gwpValue) || gwpValue < 0) {
-      setError('GWP100 должен быть неотрицательным числом.');
+    if (!Number.isFinite(gwpValue) || gwpValue <= 0) {
+      setError('GWP100 должен быть больше нуля.');
       return;
     }
 
@@ -462,10 +440,7 @@ export function AddPage() {
                 min="0.000001"
                 step="any"
                 value={concentration}
-                onChange={(event) => {
-                  setConcentration(event.target.value);
-                  calculate(event.target.value);
-                }}
+                onChange={(event) => setConcentration(event.target.value)}
                 required
               />
 
@@ -477,28 +452,17 @@ export function AddPage() {
                 id="gwp"
                 className="field-input"
                 type="number"
-                min="0"
+                min="0.000001"
                 step="any"
                 value={gwp}
                 onChange={(event) => setGwp(event.target.value)}
                 required
               />
 
-              <div className="result-card">
-                <span className="result-label">
-                  РАСЧЁТ ИЗМЕНЕНИЯ ТЕМПЕРАТУРЫ
-                </span>
-
-                <strong>
-                  {result === null
-                    ? '—'
-                    : `${result > 0 ? '+' : ''}${result.toFixed(1)} °C`}
-                </strong>
-
-                <p>
-                  ΔT = 3 × log₂(C / 280), где C — концентрация в ppm.
-                </p>
-              </div>
+              <p className="draft-caption">
+                После публикации система рассчитает изменение температуры
+                на основе введённых характеристик.
+              </p>
 
               <button
                 type="submit"

@@ -1,3 +1,4 @@
+
 import {
   createAsyncThunk,
   createSlice,
@@ -6,8 +7,11 @@ import {
 import type { RootState } from '../../app/store';
 import { GREENHOUSE_GASES_MOCK } from '../../data/mock';
 import type { GreenhouseGas } from '../../types/greenhouse';
+
 import {
   greenhouseApi,
+  type GasListItem,
+  type GasFeedItem,
   type GasPublishData,
 } from '../../shared/api/generated/greenhouseApi';
 
@@ -16,15 +20,34 @@ interface CatalogFilters {
   concentration?: number;
 }
 
+// Убираем конфликтующие типы is_liked из пересечения
+// и задаём собственный тип: API может вернуть boolean или number.
+type RawGas = Omit<
+  Partial<GasListItem & GasFeedItem & GreenhouseGas>,
+  'is_liked'
+> &
+  Pick<GreenhouseGas, 'id' | 'name'> & {
+    is_liked?: number | boolean;
+  };
+
 export interface GasItem extends GreenhouseGas {
-  is_creator?: number;
+  is_creator: number;
 }
 
 interface GasesState {
   feed: GasItem[];
   catalog: GasItem[];
-  loading: boolean;
-  error: string | null;
+
+  feedLoading: boolean;
+  catalogLoading: boolean;
+  likeLoading: boolean;
+  deleteLoading: boolean;
+  createLoading: boolean;
+
+  feedError: string | null;
+  catalogError: string | null;
+  actionError: string | null;
+
   source: 'backend' | 'mock' | null;
   refreshVersion: number;
 }
@@ -32,42 +55,63 @@ interface GasesState {
 const initialState: GasesState = {
   feed: [],
   catalog: [],
-  loading: false,
-  error: null,
+
+  feedLoading: false,
+  catalogLoading: false,
+  likeLoading: false,
+  deleteLoading: false,
+  createLoading: false,
+
+  feedError: null,
+  catalogError: null,
+  actionError: null,
+
   source: null,
   refreshVersion: 0,
 };
 
-function fromFeed(items: any[]): GasItem[] {
-  return items.map((gas) => ({
-    ...gas,
-    is_liked: Boolean(gas.is_liked),
-    is_creator: 0,
-    published_at: gas.published_at ?? '',
-    likes_count: Number(gas.likes_count ?? 0),
+function normalizeGas(
+  gas: RawGas,
+  isFeed: boolean,
+): GasItem {
+  return {
+    id: gas.id,
+    name: gas.name,
+    formula: gas.formula ?? null,
+    short_description: gas.short_description ?? null,
+    concentration_ppm: gas.concentration_ppm ?? null,
+    global_warming_potential_100y:
+      gas.global_warming_potential_100y ?? null,
+    temperature_change_c: gas.temperature_change_c ?? null,
+
     image_url:
       gas.image_url || '/static/media/default-greenhouse.jpg',
+
     video_url:
       gas.video_url || '/static/media/default-greenhouse.mp4',
-  }));
-}
 
-function fromCatalog(items: any[]): GasItem[] {
-  return items.map((gas) => ({
-    ...gas,
-    is_liked: false,
     likes_count: Number(gas.likes_count ?? 0),
+    is_liked: isFeed ? Boolean(gas.is_liked) : false,
+    published_at: gas.published_at ?? '',
     is_creator: Number(gas.is_creator ?? 0),
-    published_at: gas.published_at ?? '',
-    image_url:
-      gas.image_url || '/static/media/default-greenhouse.jpg',
-    video_url:
-      gas.video_url || '/static/media/default-greenhouse.mp4',
-  }));
+  };
 }
 
-function matchesName(gas: GasItem, name?: string): boolean {
-  if (!name?.trim()) return true;
+function fromFeed(items: RawGas[]): GasItem[] {
+  return items.map((gas) => normalizeGas(gas, true));
+}
+
+function fromCatalog(items: RawGas[]): GasItem[] {
+  return items.map((gas) => normalizeGas(gas, false));
+}
+
+function matchesName(
+  gas: Pick<GasItem, 'name' | 'formula'>,
+  name?: string,
+): boolean {
+  if (!name?.trim()) {
+    return true;
+  }
 
   return `${gas.name} ${gas.formula ?? ''}`
     .toLowerCase()
@@ -77,7 +121,7 @@ function matchesName(gas: GasItem, name?: string): boolean {
 function mockFiltered(filters: CatalogFilters): GasItem[] {
   return GREENHOUSE_GASES_MOCK
     .filter((gas) => {
-      const nameOk = matchesName(gas as GasItem, filters.name);
+      const nameOk = matchesName(gas, filters.name);
 
       const concentrationOk =
         filters.concentration === undefined ||
@@ -86,16 +130,24 @@ function mockFiltered(filters: CatalogFilters): GasItem[] {
 
       return nameOk && concentrationOk;
     })
-    .map((gas) => ({
-      ...gas,
-      is_creator: 0,
-    }));
+    .map((gas) => normalizeGas(gas, false));
 }
 
+function getErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
+// Загрузка ленты.
 export const loadFeed = createAsyncThunk<
   GasItem[],
   void,
-  { state: RootState; rejectValue: string }
+  {
+    state: RootState;
+    rejectValue: string;
+  }
 >(
   'gases/loadFeed',
   async (_, api) => {
@@ -107,6 +159,7 @@ export const loadFeed = createAsyncThunk<
 
       return fromFeed(result);
     } catch (error) {
+      // Для гостевого режима сохраняем демонстрационные данные.
       if (!api.getState().auth.user) {
         api.dispatch(setMockMode());
 
@@ -114,18 +167,20 @@ export const loadFeed = createAsyncThunk<
       }
 
       return api.rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось загрузить ленту',
+        getErrorMessage(error, 'Не удалось загрузить ленту'),
       );
     }
   },
 );
 
+// Загрузка каталога с фильтрами.
 export const loadCatalog = createAsyncThunk<
   GasItem[],
   CatalogFilters,
-  { state: RootState; rejectValue: string }
+  {
+    state: RootState;
+    rejectValue: string;
+  }
 >(
   'gases/loadCatalog',
   async (filters, api) => {
@@ -147,21 +202,31 @@ export const loadCatalog = createAsyncThunk<
       }
 
       return api.rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось загрузить каталог',
+        getErrorMessage(error, 'Не удалось загрузить каталог'),
       );
     }
   },
 );
 
+// Добавление или снятие лайка.
 export const toggleGasLike = createAsyncThunk<
-  { id: number; liked: boolean; likes: number },
-  { id: number; liked: boolean },
-  { state: RootState; rejectValue: string }
+  {
+    id: number;
+    liked: boolean;
+    likes: number;
+  },
+  {
+    id: number;
+    liked: boolean;
+  },
+  {
+    state: RootState;
+    rejectValue: string;
+  }
 >(
   'gases/toggleLike',
   async ({ id, liked }, api) => {
+    // В демонстрационном режиме изменяем только Redux-состояние.
     if (api.getState().gases.source === 'mock') {
       const gas = api.getState().gases.feed.find(
         (item) => item.id === id,
@@ -190,18 +255,19 @@ export const toggleGasLike = createAsyncThunk<
       };
     } catch (error) {
       return api.rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось изменить лайк',
+        getErrorMessage(error, 'Не удалось изменить лайк'),
       );
     }
   },
 );
 
+// Удаление записи.
 export const removeGas = createAsyncThunk<
   number,
   number,
-  { rejectValue: string }
+  {
+    rejectValue: string;
+  }
 >(
   'gases/remove',
   async (id, api) => {
@@ -211,18 +277,22 @@ export const removeGas = createAsyncThunk<
       return id;
     } catch (error) {
       return api.rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось удалить запись',
+        getErrorMessage(error, 'Не удалось удалить запись'),
       );
     }
   },
 );
 
+// Создание черновика и его публикация.
 export const createAndPublishGas = createAsyncThunk<
   GasItem,
-  { formData: FormData; publishData: GasPublishData },
-  { rejectValue: string }
+  {
+    formData: FormData;
+    publishData: GasPublishData;
+  },
+  {
+    rejectValue: string;
+  }
 >(
   'gases/createAndPublish',
   async ({ formData, publishData }, api) => {
@@ -237,20 +307,20 @@ export const createAndPublishGas = createAsyncThunk<
 
       const list = await greenhouseApi.getGreenhouseGases();
 
-      const item = list.find((gas) => gas.id === draft.id);
+      const createdGas = list.find(
+        (gas) => gas.id === draft.id,
+      );
 
-      if (!item) {
+      if (!createdGas) {
         throw new Error(
           'Запись создана, но не появилась в каталоге.',
         );
       }
 
-      return fromCatalog([item])[0];
+      return fromCatalog([createdGas])[0];
     } catch (error) {
       return api.rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : 'Не удалось создать запись',
+        getErrorMessage(error, 'Не удалось создать запись'),
       );
     }
   },
@@ -272,84 +342,116 @@ const gasesSlice = createSlice({
     clearGases(state) {
       state.feed = [];
       state.catalog = [];
+
+      state.feedError = null;
+      state.catalogError = null;
+      state.actionError = null;
+
       state.source = null;
-      state.error = null;
       state.refreshVersion += 1;
     },
   },
 
   extraReducers: (builder) => {
-    const pending = (state: GasesState) => {
-      state.loading = true;
-      state.error = null;
-    };
-
-    const rejected = (
-      state: GasesState,
-      action: any,
-    ) => {
-      state.loading = false;
-      state.error =
-        action.payload ??
-        action.error.message ??
-        'Ошибка запроса';
-    };
-
     builder
-      .addCase(loadFeed.pending, pending)
+      // Лента.
+      .addCase(loadFeed.pending, (state) => {
+        state.feedLoading = true;
+        state.feedError = null;
+      })
       .addCase(loadFeed.fulfilled, (state, action) => {
-        state.loading = false;
+        state.feedLoading = false;
         state.feed = action.payload;
       })
-      .addCase(loadFeed.rejected, rejected)
+      .addCase(loadFeed.rejected, (state, action) => {
+        state.feedLoading = false;
+        state.feedError =
+          action.payload ?? 'Не удалось загрузить ленту';
+      })
 
-      .addCase(loadCatalog.pending, pending)
+      // Каталог.
+      .addCase(loadCatalog.pending, (state) => {
+        state.catalogLoading = true;
+        state.catalogError = null;
+      })
       .addCase(loadCatalog.fulfilled, (state, action) => {
-        state.loading = false;
+        state.catalogLoading = false;
         state.catalog = action.payload;
       })
-      .addCase(loadCatalog.rejected, rejected)
+      .addCase(loadCatalog.rejected, (state, action) => {
+        state.catalogLoading = false;
+        state.catalogError =
+          action.payload ?? 'Не удалось загрузить каталог';
+      })
 
+      // Лайки.
       .addCase(toggleGasLike.pending, (state) => {
-        state.error = null;
+        state.likeLoading = true;
+        state.actionError = null;
       })
       .addCase(toggleGasLike.fulfilled, (state, action) => {
-        state.feed = state.feed.map((gas) =>
+        state.likeLoading = false;
+
+        const updateLike = (gas: GasItem): GasItem =>
           gas.id === action.payload.id
             ? {
                 ...gas,
                 is_liked: action.payload.liked,
                 likes_count: action.payload.likes,
               }
-            : gas,
-        );
-      })
-      .addCase(toggleGasLike.rejected, rejected)
+            : gas;
 
-      .addCase(removeGas.pending, pending)
+        state.feed = state.feed.map(updateLike);
+        state.catalog = state.catalog.map(updateLike);
+      })
+      .addCase(toggleGasLike.rejected, (state, action) => {
+        state.likeLoading = false;
+        state.actionError =
+          action.payload ?? 'Не удалось изменить лайк';
+      })
+
+      // Удаление.
+      .addCase(removeGas.pending, (state) => {
+        state.deleteLoading = true;
+        state.catalogError = null;
+      })
       .addCase(removeGas.fulfilled, (state, action) => {
-        state.loading = false;
+        state.deleteLoading = false;
+
         state.catalog = state.catalog.filter(
           (gas) => gas.id !== action.payload,
         );
+
         state.feed = state.feed.filter(
           (gas) => gas.id !== action.payload,
         );
       })
-      .addCase(removeGas.rejected, rejected)
+      .addCase(removeGas.rejected, (state, action) => {
+        state.deleteLoading = false;
+        state.catalogError =
+          action.payload ?? 'Не удалось удалить запись';
+      })
 
-      .addCase(createAndPublishGas.pending, pending)
-      .addCase(
-        createAndPublishGas.fulfilled,
-        (state, action) => {
-          state.loading = false;
-          state.catalog = [
-            action.payload,
-            ...state.catalog,
-          ];
-        },
-      )
-      .addCase(createAndPublishGas.rejected, rejected);
+      // Создание и публикация.
+      .addCase(createAndPublishGas.pending, (state) => {
+        state.createLoading = true;
+        state.actionError = null;
+      })
+      .addCase(createAndPublishGas.fulfilled, (state, action) => {
+        state.createLoading = false;
+
+        state.catalog = [
+          action.payload,
+          ...state.catalog,
+        ];
+
+        state.source = 'backend';
+      })
+      .addCase(createAndPublishGas.rejected, (state, action) => {
+        state.createLoading = false;
+        state.actionError =
+          action.payload ?? 'Не удалось создать запись';
+      });
   },
 });
 
