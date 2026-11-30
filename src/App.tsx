@@ -16,12 +16,10 @@ import { AuthPage } from './pages/AuthPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { FeedPage } from './pages/FeedPage';
 
-
 function AppFrame() {
   const location = useLocation();
 
   const isFeed = location.pathname === '/';
-  const isAuth = location.pathname === '/auth';
 
   useEffect(() => {
     window.scrollTo({
@@ -63,11 +61,10 @@ function AppFrame() {
         />
       </Routes>
 
-      {!isAuth && <BottomNav />}
+      <BottomNav />
     </div>
   );
 }
-
 
 export default function App() {
   return (
