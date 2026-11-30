@@ -124,9 +124,7 @@ export function AddPage() {
   }, [navigate]);
 
   useEffect(() => {
-    if (!image) {
-      return;
-    }
+    if (!image) return;
 
     const url = URL.createObjectURL(image);
     setImagePreview(url);
@@ -135,9 +133,7 @@ export function AddPage() {
   }, [image]);
 
   useEffect(() => {
-    if (!video) {
-      return;
-    }
+    if (!video) return;
 
     const url = URL.createObjectURL(video);
     setVideoPreview(url);
@@ -177,7 +173,6 @@ export function AddPage() {
     let currentDraftId = draftId;
 
     try {
-      // Если черновика ещё нет, создаём его автоматически.
       if (currentDraftId === null) {
         const selectedImage =
           image ||
@@ -206,7 +201,6 @@ export function AddPage() {
         setDraftId(created.id);
       }
 
-      // Сразу после создания черновика публикуем его.
       await api.publishDraft(currentDraftId, {
         short_description: description.trim(),
         concentration_ppm: concentrationValue,
@@ -240,8 +234,17 @@ export function AddPage() {
 
   if (loading) {
     return (
-      <main className="add-content">
-        <p>Проверяем сохранённый черновик...</p>
+      <main className="add-page">
+        <header className="page-header">
+          <div className="page-header-content">
+            <div className="page-label">GREENHOUSE GASES</div>
+            <h1>Новая заявка</h1>
+          </div>
+        </header>
+
+        <div className="add-content add-content-loading">
+          Проверяем сохранённый черновик...
+        </div>
       </main>
     );
   }
@@ -249,7 +252,7 @@ export function AddPage() {
   const draftExists = draftId !== null;
 
   return (
-    <>
+    <main className="add-page">
       <header className="page-header">
         <div className="page-header-content">
           <div className="page-label">GREENHOUSE GASES</div>
@@ -257,200 +260,219 @@ export function AddPage() {
         </div>
       </header>
 
-      <main className="add-content">
+      <div className="add-content">
         {notice && (
-          <p className="form-notice" role="status">
+          <p className="form-notice add-notice" role="status">
             {notice}
           </p>
         )}
 
         {error && (
-          <p className="form-notice error-notice" role="alert">
+          <p
+            className="form-notice error-notice add-notice"
+            role="alert"
+          >
             {error}
           </p>
         )}
 
-        <section className="form-section">
+        <section className="form-section add-form-section">
           <h2>Информация о парниковом газе</h2>
 
-          <form onSubmit={publish}>
-            {/* Сначала медиафайлы */}
+          <form className="add-form" onSubmit={publish}>
+            <div className="add-media-section">
+              <h2>Медиафайлы</h2>
 
-            <h2>Медиафайлы</h2>
+              <div className="add-media-grid">
+                <div className="add-media-field">
+                  <input
+                    ref={imageInputRef}
+                    id="image"
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    disabled={draftExists || submitting}
+                    onChange={(event) => {
+                      setImage(event.currentTarget.files?.[0] || null);
+                    }}
+                  />
 
-            <input
-              ref={imageInputRef}
-              id="image"
-              type="file"
-              accept="image/*"
-              hidden
-              disabled={draftExists || submitting}
-              onChange={(event) => {
-                setImage(event.currentTarget.files?.[0] || null);
-              }}
-            />
+                  <button
+                    type="button"
+                    className="media-upload-card"
+                    onClick={() => imageInputRef.current?.click()}
+                    aria-label="Добавить фотографию"
+                    disabled={draftExists || submitting}
+                  >
+                    <img
+                      className="request-upload-media"
+                      src={imagePreview}
+                      alt="Предпросмотр фотографии"
+                      onError={(event) => {
+                        event.currentTarget.src = DEFAULT_IMAGE;
+                      }}
+                    />
 
-            <button
-              type="button"
-              className="media-upload-card"
-              onClick={() => imageInputRef.current?.click()}
-              aria-label="Добавить фотографию"
-              disabled={draftExists || submitting}
-            >
-              <img
-                className="request-upload-media"
-                src={imagePreview}
-                alt="Предпросмотр фотографии"
-                onError={(event) => {
-                  event.currentTarget.src = DEFAULT_IMAGE;
-                }}
+                    <span className="media-upload-overlay">
+                      <span className="media-upload-plus">+</span>
+                      <span>
+                        {image ? 'Изменить фото' : 'Добавить фото'}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+
+                <div className="add-media-field">
+                  <input
+                    ref={videoInputRef}
+                    id="video"
+                    type="file"
+                    accept="video/*"
+                    hidden
+                    disabled={draftExists || submitting}
+                    onChange={(event) => {
+                      setVideo(event.currentTarget.files?.[0] || null);
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    className="media-upload-card"
+                    onClick={() => videoInputRef.current?.click()}
+                    aria-label="Добавить видео"
+                    disabled={draftExists || submitting}
+                  >
+                    <video
+                      className="request-upload-media"
+                      src={videoPreview}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      onError={(event) => {
+                        event.currentTarget.src = DEFAULT_VIDEO;
+                      }}
+                    />
+
+                    <span className="media-upload-overlay">
+                      <span className="media-upload-plus">+</span>
+                      <span>
+                        {video ? 'Изменить видео' : 'Добавить видео'}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <p className="add-caption">
+                Выберите фото и видео или оставьте файлы по умолчанию.
+              </p>
+            </div>
+
+            <div className="add-field">
+              <label className="field-label" htmlFor="name">
+                Название парникового газа
+              </label>
+
+              <input
+                id="name"
+                className="field-input"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Например, Углекислый газ"
+                maxLength={255}
+                required
+                disabled={draftExists || submitting}
               />
+            </div>
 
-              <span className="media-upload-overlay">
-                <span className="media-upload-plus">+</span>
-                <span>
-                  {image ? 'Изменить фото' : 'Добавить фото'}
-                </span>
-              </span>
-            </button>
+            <div className="add-field">
+              <label className="field-label" htmlFor="formula">
+                Химическая формула
+              </label>
 
-            <input
-              ref={videoInputRef}
-              id="video"
-              type="file"
-              accept="video/*"
-              hidden
-              disabled={draftExists || submitting}
-              onChange={(event) => {
-                setVideo(event.currentTarget.files?.[0] || null);
-              }}
-            />
-
-            <button
-              type="button"
-              className="media-upload-card"
-              onClick={() => videoInputRef.current?.click()}
-              aria-label="Добавить видео"
-              disabled={draftExists || submitting}
-            >
-              <video
-                className="request-upload-media"
-                src={videoPreview}
-                autoPlay
-                muted
-                loop
-                playsInline
-                onError={(event) => {
-                  event.currentTarget.src = DEFAULT_VIDEO;
-                }}
+              <input
+                id="formula"
+                className="field-input"
+                value={formula}
+                onChange={(event) => setFormula(event.target.value)}
+                placeholder="Например, CO₂"
+                maxLength={50}
+                disabled={draftExists || submitting}
               />
+            </div>
 
-              <span className="media-upload-overlay">
-                <span className="media-upload-plus">+</span>
-                <span>
-                  {video ? 'Изменить видео' : 'Добавить видео'}
-                </span>
-              </span>
-            </button>
+            <div className="add-field add-field-description">
+              <label
+                className="field-label"
+                htmlFor="short_description"
+              >
+                Краткое описание
+              </label>
 
-            <p className="draft-caption">
-              Нажмите на фотографию или видео, чтобы выбрать свой файл.
-              Если ничего не менять, останутся медиафайлы по умолчанию.
-            </p>
+              <textarea
+                id="short_description"
+                className="field-input field-textarea"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Опишите происхождение и влияние газа"
+                disabled={submitting}
+              />
+            </div>
 
-            {/* Затем поля парникового газа */}
+            <div className="add-field">
+              <label className="field-label" htmlFor="concentration">
+                Концентрация, ppm
+              </label>
 
-            <label className="field-label" htmlFor="name">
-              Название парникового газа
-            </label>
+              <input
+                id="concentration"
+                className="field-input"
+                type="number"
+                min="0.000001"
+                step="any"
+                value={concentration}
+                onChange={(event) =>
+                  setConcentration(event.target.value)
+                }
+                required
+                disabled={submitting}
+              />
+            </div>
 
-            <input
-              id="name"
-              className="field-input"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Например, Углекислый газ"
-              maxLength={255}
-              required
-              disabled={draftExists || submitting}
-            />
+            <div className="add-field">
+              <label className="field-label" htmlFor="gwp">
+                Потенциал глобального потепления GWP100
+              </label>
 
-            <label className="field-label" htmlFor="formula">
-              Химическая формула
-            </label>
+              <input
+                id="gwp"
+                className="field-input"
+                type="number"
+                min="0.000001"
+                step="any"
+                value={gwp}
+                onChange={(event) => setGwp(event.target.value)}
+                required
+                disabled={submitting}
+              />
+            </div>
 
-            <input
-              id="formula"
-              className="field-input"
-              value={formula}
-              onChange={(event) => setFormula(event.target.value)}
-              placeholder="Например, CO₂"
-              maxLength={50}
-              disabled={draftExists || submitting}
-            />
-
-            <label className="field-label" htmlFor="short_description">
-              Краткое описание
-            </label>
-
-            <textarea
-              id="short_description"
-              className="field-input field-textarea"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Опишите происхождение и влияние газа"
-              disabled={submitting}
-            />
-
-            <label className="field-label" htmlFor="concentration">
-              Концентрация, ppm
-            </label>
-
-            <input
-              id="concentration"
-              className="field-input"
-              type="number"
-              min="0.000001"
-              step="any"
-              value={concentration}
-              onChange={(event) =>
-                setConcentration(event.target.value)
-              }
-              required
-              disabled={submitting}
-            />
-
-            <label className="field-label" htmlFor="gwp">
-              Потенциал глобального потепления GWP100
-            </label>
-
-            <input
-              id="gwp"
-              className="field-input"
-              type="number"
-              min="0.000001"
-              step="any"
-              value={gwp}
-              onChange={(event) => setGwp(event.target.value)}
-              required
-              disabled={submitting}
-            />
-
-            <p className="draft-caption">
-              После публикации система рассчитает изменение температуры
-              на основе концентрации и GWP100.
+            <p className="add-caption add-field-description">
+              Изменение температуры рассчитывается с учётом
+              концентрации и GWP100.
             </p>
 
             <button
               type="submit"
-              className="primary-button"
+              className="primary-button add-publish-button"
               disabled={submitting}
             >
               {submitting ? 'Публикуем...' : 'Опубликовать'}
             </button>
           </form>
         </section>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

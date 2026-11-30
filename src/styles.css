@@ -15,7 +15,6 @@ body,
 }
 
 body {
-  margin: 0;
   background: #e9eef1;
   color: #3b5469;
   font-family: Arial, sans-serif;
@@ -130,7 +129,6 @@ button {
   border-radius: 0;
   font-size: 11px;
   font-weight: 700;
-  cursor: pointer;
 }
 
 .gas-chips button.gas-chip-active {
@@ -239,7 +237,6 @@ button {
   font-size: 28px;
   font-weight: 400;
   line-height: 1;
-  cursor: pointer;
   transition: color .2s ease, transform .2s ease;
 }
 
@@ -296,7 +293,6 @@ button {
   background: transparent;
   color: #fff;
   font-size: 16px;
-  cursor: pointer;
 }
 
 .heart {
@@ -328,7 +324,6 @@ button {
   text-align: center;
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
   transition:
     background .2s ease,
     color .2s ease,
@@ -341,7 +336,6 @@ button {
   background: #fff;
   color: #00818f;
   border-color: #00818f;
-  border-radius: 0 !important;
   transform: translateY(-1px);
 }
 
@@ -387,10 +381,8 @@ button {
   box-shadow: none !important;
   color: #34e1f4;
   text-align: center;
-  text-decoration: none;
   font-size: 11px;
   font-weight: 400;
-  cursor: pointer;
   transition: color .2s ease, transform .2s ease;
 }
 
@@ -407,7 +399,6 @@ button {
   color: #34e1f4;
   font-size: 22px;
   line-height: 1;
-  transition: color .2s ease, transform .2s ease;
 }
 
 .nav-label {
@@ -424,18 +415,10 @@ button {
 }
 
 .nav-item.active {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
   color: #34e1f4;
 }
 
 .nav-item:hover {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
   color: #fff;
   transform: translateY(-1px);
 }
@@ -449,7 +432,6 @@ button {
   transform: scale(1.08);
 }
 
-
 /* =========================================
    PAGE HEADER
 ========================================= */
@@ -459,7 +441,7 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 28px 22px 18px;
+  padding: 12px 16px 9px;
 }
 
 .page-header-content {
@@ -474,9 +456,9 @@ button {
 }
 
 .page-header h1 {
-  margin: 7px 0 0;
+  margin: 5px 0 0;
   color: #00357a;
-  font-size: 25px;
+  font-size: 22px;
   line-height: 1.15;
 }
 
@@ -495,30 +477,219 @@ button {
 ========================================= */
 
 .add-content {
-  padding: 0 22px 84px;
+  width: 100%;
+  padding: 0 16px 80px;
+  background: #f2f6f8;
 }
 
 .form-section {
-  margin-bottom: 22px;
+  margin-bottom: 0;
 }
 
 .form-section h2 {
-  margin: 0 0 12px;
+  margin: 0 0 7px;
   color: #3b5469;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 /* =========================================
-   MEDIA UPLOAD
+   ADD PAGE FORM ORDER
+   Фото -> Видео -> Поля -> Публикация
+========================================= */
+
+.add-content .form-section > form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* Заголовок блока медиа */
+
+.add-content .form-section > form > h2 {
+  order: 0;
+  margin: 0 0 6px;
+  color: #3b5469;
+  font-size: 14px;
+}
+
+/* Фотография и видео */
+
+.add-content .media-upload-card {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 88px;
+  padding: 0;
+  margin: 0 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #dce5e8;
+  text-align: center;
+}
+
+.add-content .media-upload-card .request-upload-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  margin: 0;
+  background: #dce5e8;
+}
+
+.add-content .media-upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(1, 24, 55, .42);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: background .2s ease;
+}
+
+.add-content .media-upload-card:hover .media-upload-overlay {
+  background: rgba(1, 24, 55, .58);
+}
+
+.add-content .media-upload-plus {
+  display: flex;
+  width: 27px;
+  height: 27px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.add-content .media-upload-card:focus-visible {
+  outline: 3px solid #34e1f4;
+  outline-offset: 2px;
+}
+
+.add-content .media-upload-card:disabled {
+  cursor: not-allowed;
+  opacity: .75;
+}
+
+/* Подпись под видео */
+
+.add-content .draft-caption {
+  margin: 2px 0 7px;
+  color: #5d707c;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+/* Поля ввода */
+
+.add-content .field-label {
+  display: block;
+  margin: 5px 0 3px;
+  color: #5d707c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.add-content .field-input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid #ccd7dd;
+  border-radius: 0;
+  background: #fff;
+  color: #3b5469;
+  font-size: 12px;
+  outline: none;
+}
+
+.add-content .field-input:focus {
+  border-color: #00818f;
+  box-shadow: 0 0 0 2px rgba(0, 129, 143, .12);
+}
+
+.add-content .field-input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.add-content .field-textarea {
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+  resize: none;
+}
+
+/* Кнопка публикации */
+
+.add-content .primary-button {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: #00818f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.add-content .primary-button:hover {
+  background: #fff;
+  color: #00818f;
+  border-color: #00818f;
+}
+
+.add-content .primary-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* Сообщения */
+
+.form-notice {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  background: #e4f7e9;
+  color: #14532d;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.error-notice {
+  background: #fff0f0;
+  color: #9b1c1c;
+}
+
+/* =========================================
+   MEDIA UPLOAD — OTHER PAGES
 ========================================= */
 
 .media-upload-card {
   position: relative;
   display: block;
   width: 100%;
-  height: 240px;
+  height: 112px;
   padding: 0;
-  margin: 8px 0 16px;
+  margin: 5px 0 8px;
   overflow: hidden;
   border: 0;
   border-radius: 0;
@@ -534,7 +705,6 @@ button {
   max-height: none;
   object-fit: cover;
   margin: 0;
-  background: #dce5e8;
 }
 
 .media-upload-overlay {
@@ -544,45 +714,24 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   background: rgba(1, 24, 55, .42);
   color: #fff;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   pointer-events: none;
-  transition: background .2s ease;
-}
-
-.media-upload-card:hover .media-upload-overlay {
-  background: rgba(1, 24, 55, .58);
 }
 
 .media-upload-plus {
   display: flex;
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   align-items: center;
   justify-content: center;
   border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
-  font-size: 29px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.media-upload-card:focus-visible {
-  outline: 3px solid #34e1f4;
-  outline-offset: 3px;
-}
-
-.request-upload-media {
-  display: block;
-  width: 100%;
-  max-height: 240px;
-  object-fit: cover;
-  margin: 10px 0;
-  background: #fff;
+  font-size: 22px;
 }
 
 /* Старые универсальные стили загрузки */
@@ -604,7 +753,6 @@ button {
   border: 1px solid #ccd7dd;
   border-radius: 0;
   background: #fff;
-  cursor: pointer;
   transition: border-color .2s ease, transform .2s ease;
 }
 
@@ -658,67 +806,6 @@ button {
 }
 
 /* =========================================
-   FORM FIELDS
-========================================= */
-
-.field-label {
-  display: block;
-  margin: 10px 0 6px;
-  color: #5d707c;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.field-input {
-  width: 100%;
-  padding: 11px;
-  border: 1px solid #ccd7dd;
-  border-radius: 10px;
-  background: #fff;
-  color: #3b5469;
-  font-size: 13px;
-  outline: none;
-}
-
-.field-input:focus {
-  border-color: #00818f;
-  box-shadow: 0 0 0 2px rgba(0, 129, 143, .12);
-}
-
-.field-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
-.field-input:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-/* =========================================
-   NOTICES
-========================================= */
-
-.form-notice {
-  margin: 0 0 14px;
-  padding: 10px;
-  background: #e4f7e9;
-  color: #14532d;
-  font-size: 12px;
-}
-
-.error-notice {
-  background: #fff0f0;
-  color: #9b1c1c;
-}
-
-.draft-caption {
-  margin: 12px 0;
-  color: #00357a;
-  font-size: 14px;
-}
-
-/* =========================================
    TEMPERATURE RESULT
 ========================================= */
 
@@ -756,7 +843,7 @@ button {
 ========================================= */
 
 .tile-content {
-  padding: 0 18px 84px;
+  padding: 0 14px 84px;
 }
 
 .filter-section {
@@ -852,7 +939,6 @@ button {
   background: #00818f;
   appearance: none;
   -webkit-appearance: none;
-  cursor: pointer;
 }
 
 .input-with-unit input[type="range"]::-moz-range-track {
@@ -869,7 +955,6 @@ button {
   border: 0;
   border-radius: 50%;
   background: #00818f;
-  cursor: pointer;
 }
 
 .input-with-unit span {
@@ -884,11 +969,10 @@ button {
   height: 38px;
   padding: 0 13px;
   border: 1px solid transparent;
-  border-radius: 0 !important;
+  border-radius: 0;
   background: #00818f;
   color: #fff;
   font-weight: 700;
-  cursor: pointer;
   transition:
     background .2s ease,
     color .2s ease,
@@ -910,7 +994,6 @@ button {
   font-weight: 700;
 }
 
-
 /* =========================================
    CATALOG CARDS
 ========================================= */
@@ -920,7 +1003,7 @@ button {
   width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 12px;
+  gap: 8px;
 }
 
 .prediction-card-container {
@@ -946,7 +1029,6 @@ button {
   color: inherit;
   text-align: left;
   box-shadow: 0 3px 12px rgba(1, 24, 55, .12);
-  cursor: pointer;
   transition:
     transform .2s ease,
     box-shadow .2s ease;
@@ -1047,7 +1129,6 @@ button {
   background: #c62828;
   color: #fff;
   font: inherit;
-  cursor: pointer;
 }
 
 .delete-card-button:hover {
@@ -1073,7 +1154,6 @@ button {
   color: #00357a;
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .auth-switch:hover {
@@ -1097,8 +1177,8 @@ button {
   }
 
   .add-content {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .tile-content {
@@ -1110,339 +1190,48 @@ button {
     gap: 8px;
   }
 
-  .media-upload-card {
-    height: 220px;
+  .add-content .media-upload-card {
+    height: 78px;
+  }
+
+  .add-content .field-input {
+    height: 30px;
   }
 }
 
-@media (max-height: 720px) {
+@media (max-height: 760px) {
   .feed-media {
     min-height: 560px;
   }
 
-  .page-header {
-    padding-top: 18px;
-    padding-bottom: 12px;
+  .add-content .media-upload-card {
+    height: 72px;
+    margin-bottom: 6px;
   }
 
-  .media-upload-card {
-    height: 200px;
-  }
-}
-
-/* =========================================
-   ADD PAGE: ONE-SCREEN LAYOUT
-========================================= */
-
-.add-page {
-  display: flex;
-  width: 100%;
-  height: calc(100vh - 64px);
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  background: #f2f6f8;
-}
-
-.add-page .page-header {
-  flex: 0 0 auto;
-  padding: 15px 18px 9px;
-}
-
-.add-page .page-header h1 {
-  margin-top: 5px;
-  font-size: 23px;
-}
-
-.add-page .add-content {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  padding: 0 18px 8px;
-}
-
-.add-page .add-form-section {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  flex-direction: column;
-  margin: 0;
-}
-
-.add-page .add-form-section > h2,
-.add-page .add-media-section h2 {
-  margin: 0 0 7px;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.add-page .add-form {
-  display: grid;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  column-gap: 10px;
-  row-gap: 7px;
-  align-content: start;
-}
-
-.add-page .add-field {
-  min-width: 0;
-}
-
-.add-page .add-field-description {
-  grid-column: 1 / -1;
-}
-
-.add-page .field-label {
-  margin: 0 0 4px;
-  font-size: 10px;
-  line-height: 1.15;
-}
-
-.add-page .field-input {
-  height: 35px;
-  min-width: 0;
-  padding: 7px 9px;
-  border-radius: 0;
-  font-size: 12px;
-}
-
-.add-page .field-textarea {
-  display: block;
-  height: 48px;
-  min-height: 48px;
-  max-height: 48px;
-  resize: none;
-}
-
-.add-page .add-media-section {
-  display: flex;
-  min-height: 0;
-  grid-column: 1 / -1;
-  flex-direction: column;
-}
-
-.add-page .add-media-section h2 {
-  margin-bottom: 6px;
-}
-
-/* Фото и видео теперь расположены вертикально */
-
-.add-page .add-media-grid {
-  display: grid;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.add-page .add-media-field {
-  min-width: 0;
-}
-
-.add-page .media-upload-card {
-  width: 100%;
-  height: clamp(90px, 13vh, 112px);
-  margin: 0;
-}
-
-.add-page .media-upload-overlay {
-  gap: 7px;
-  font-size: 13px;
-}
-
-.add-page .media-upload-plus {
-  width: 34px;
-  height: 34px;
-  font-size: 25px;
-}
-
-.add-page .add-caption {
-  margin: 6px 0 0;
-  color: #5d707c;
-  font-size: 10px;
-  line-height: 1.25;
-}
-
-.add-page .add-publish-button {
-  grid-column: 1 / -1;
-  align-self: end;
-  min-height: 40px;
-  padding: 10px 12px;
-  font-size: 13px;
-}
-
-.add-page .add-notice {
-  flex: 0 0 auto;
-  max-height: 38px;
-  overflow: hidden;
-  margin: 0 0 5px;
-  padding: 5px 8px;
-  font-size: 10px;
-  line-height: 1.25;
-}
-
-.add-page .add-content-loading {
-  padding-top: 8px;
-  font-size: 13px;
-}
-
-@media (max-width: 390px) {
-  .add-page .page-header {
-    padding-right: 16px;
-    padding-left: 16px;
+  .add-content .field-label {
+    margin-top: 3px;
+    margin-bottom: 2px;
   }
 
-  .add-page .add-content {
-    padding-right: 16px;
-    padding-left: 16px;
+  .add-content .field-input {
+    height: 29px;
+    padding: 5px 8px;
   }
 
-  .add-page .add-form {
-    column-gap: 8px;
-    row-gap: 6px;
+  .add-content .field-textarea {
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
   }
 
-  .add-page .media-upload-card {
-    height: clamp(85px, 12vh, 105px);
+  .add-content .draft-caption {
+    margin-top: 2px;
+    margin-bottom: 4px;
   }
 
-  .add-page .add-caption {
-    font-size: 9px;
-  }
-}
-
-@media (max-height: 720px) {
-  .add-page .page-header {
-    padding-top: 10px;
-    padding-bottom: 6px;
-  }
-
-  .add-page .page-header h1 {
-    font-size: 20px;
-  }
-
-  .add-page .add-form {
-    row-gap: 5px;
-  }
-
-  .add-page .media-upload-card {
-    height: 78px;
-  }
-
-  .add-page .field-input {
-    height: 31px;
-  }
-
-  .add-page .field-textarea {
-    height: 42px;
-    min-height: 42px;
-    max-height: 42px;
-  }
-}
-
-
-/* =========================================
-   ADD PAGE — BALANCED PHONE LAYOUT
-========================================= */
-
-.add-content {
-  padding: 0 16px 68px;
-}
-
-.page-header {
-  padding: 12px 16px 9px;
-}
-
-.page-header h1 {
-  margin-top: 5px;
-  font-size: 22px;
-}
-
-.form-section {
-  margin-bottom: 0;
-}
-
-.form-section h2 {
-  margin: 0 0 7px;
-  font-size: 14px;
-}
-
-/* Фото и видео */
-
-.media-upload-card {
-  height: 112px;
-  margin: 5px 0 8px;
-}
-
-.media-upload-overlay {
-  gap: 5px;
-  font-size: 12px;
-}
-
-.media-upload-plus {
-  width: 30px;
-  height: 30px;
-  font-size: 22px;
-}
-
-/* Поля */
-
-.field-label {
-  display: block;
-  margin: 5px 0 3px;
-  font-size: 11px;
-}
-
-.field-input {
-  padding: 7px 9px;
-  font-size: 13px;
-}
-
-.field-textarea {
-  height: 44px;
-  min-height: 44px;
-}
-
-.draft-caption {
-  margin: 5px 0;
-  font-size: 10px;
-  line-height: 1.25;
-}
-
-/* Публикация */
-
-.primary-button {
-  padding: 10px;
-  font-size: 13px;
-}
-
-/* Невысокие экраны */
-
-@media (max-height: 760px) {
-  .media-upload-card {
-    height: 95px;
-    margin: 4px 0 6px;
-  }
-
-  .field-label {
-    margin: 4px 0 2px;
-  }
-
-  .field-input {
-    padding: 6px 8px;
-  }
-
-  .field-textarea {
-    height: 38px;
-    min-height: 38px;
-  }
-
-  .draft-caption {
-    margin: 3px 0;
-  }
-
-  .primary-button {
-    padding: 9px;
+  .add-content .primary-button {
+    margin-top: 5px;
+    padding: 7px 10px;
   }
 }
