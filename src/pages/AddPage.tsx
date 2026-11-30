@@ -14,8 +14,13 @@ import {
   type DraftResponse,
 } from '../api/client';
 
-const DEFAULT_IMAGE = '/media/default-greenhouse.jpg';
-const DEFAULT_VIDEO = '/media/default-greenhouse.mp4';
+const IS_PAGES_DEMO = import.meta.env.MODE === 'pages';
+
+const DEFAULT_IMAGE =
+  `${import.meta.env.BASE_URL}media/default-greenhouse.jpg`;
+
+const DEFAULT_VIDEO =
+  `${import.meta.env.BASE_URL}media/default-greenhouse.mp4`;
 
 async function getDefaultFile(
   url: string,
@@ -62,6 +67,14 @@ export function AddPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (IS_PAGES_DEMO) {
+      setLoading(false);
+      setNotice(
+        'Демонстрационный режим: публикация доступна в локальной версии с подключённым backend.',
+      );
+      return;
+    }
+
     let cancelled = false;
 
     async function restoreDraft() {
@@ -116,7 +129,7 @@ export function AddPage() {
       }
     }
 
-    restoreDraft();
+    void restoreDraft();
 
     return () => {
       cancelled = true;
@@ -165,6 +178,13 @@ export function AddPage() {
 
     if (!Number.isFinite(gwpValue) || gwpValue <= 0) {
       setError('GWP100 должен быть больше нуля.');
+      return;
+    }
+
+    if (IS_PAGES_DEMO) {
+      setNotice(
+        'Это демонстрационная версия GitHub Pages. Для публикации запустите приложение локально вместе с backend.',
+      );
       return;
     }
 

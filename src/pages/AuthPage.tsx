@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
@@ -8,6 +9,8 @@ import {
 } from '../features/auth/authApi';
 import { loginSuccess } from '../features/auth/authSlice';
 import { clearGases } from '../features/gases/gasesSlice';
+
+const IS_PAGES_DEMO = import.meta.env.MODE === 'pages';
 
 export function AuthPage() {
   const dispatch = useAppDispatch();
@@ -30,6 +33,14 @@ export function AuthPage() {
     event.preventDefault();
 
     setError('');
+
+    if (IS_PAGES_DEMO) {
+      setError(
+        'В демонстрационной версии GitHub Pages авторизация недоступна. Запустите локальную версию вместе с backend.',
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -72,6 +83,13 @@ export function AuthPage() {
             ? 'Создание аккаунта'
             : 'Войдите в свой аккаунт'}
         </h2>
+
+        {IS_PAGES_DEMO && (
+          <p className="form-notice" role="status">
+            Демонстрационный режим. Для регистрации и входа
+            используйте локальную версию приложения с backend.
+          </p>
+        )}
 
         {error && (
           <p className="form-notice error-notice" role="alert">

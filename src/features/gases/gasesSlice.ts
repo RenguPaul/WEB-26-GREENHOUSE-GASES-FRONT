@@ -1,4 +1,3 @@
-
 import {
   createAsyncThunk,
   createSlice,
@@ -20,8 +19,7 @@ interface CatalogFilters {
   concentration?: number;
 }
 
-// Убираем конфликтующие типы is_liked из пересечения
-// и задаём собственный тип: API может вернуть boolean или number.
+// API может вернуть is_liked как boolean или number.
 type RawGas = Omit<
   Partial<GasListItem & GasFeedItem & GreenhouseGas>,
   'is_liked'
@@ -69,6 +67,9 @@ const initialState: GasesState = {
   source: null,
   refreshVersion: 0,
 };
+
+// GitHub Pages работает только с демонстрационными данными.
+const IS_PAGES_DEMO = import.meta.env.MODE === 'pages';
 
 function normalizeGas(
   gas: RawGas,
@@ -151,6 +152,12 @@ export const loadFeed = createAsyncThunk<
 >(
   'gases/loadFeed',
   async (_, api) => {
+    // На GitHub Pages backend недоступен — используем mock.
+    if (IS_PAGES_DEMO) {
+      api.dispatch(setMockMode());
+      return fromFeed(GREENHOUSE_GASES_MOCK);
+    }
+
     try {
       const result =
         await greenhouseApi.getPublishedGreenhouseGases();
@@ -184,6 +191,12 @@ export const loadCatalog = createAsyncThunk<
 >(
   'gases/loadCatalog',
   async (filters, api) => {
+    // На GitHub Pages фильтруем демонстрационные данные.
+    if (IS_PAGES_DEMO) {
+      api.dispatch(setMockMode());
+      return mockFiltered(filters);
+    }
+
     try {
       const result = await greenhouseApi.getGreenhouseGases({
         concentration: filters.concentration,
@@ -271,6 +284,10 @@ export const removeGas = createAsyncThunk<
 >(
   'gases/remove',
   async (id, api) => {
+    if ((api.getState() as { gases: { source: string } }).gases.source === 'mock') {
+      return id;
+    }
+
     try {
       await greenhouseApi.deleteGreenhouseGas(id);
 

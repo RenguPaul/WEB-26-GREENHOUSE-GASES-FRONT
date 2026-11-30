@@ -1,0 +1,25 @@
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Greenhouse Gases</title>
+    <script>
+      const base = '/WEB-26-GREENHOUSE-GASES-FRONT';
+      const path = window.location.pathname;
+      const route = path.startsWith(base)
+        ? path.slice(base.length)
+        : '/';
+
+      sessionStorage.setItem(
+        'gh-pages-redirect',
+        base + route + window.location.search + window.location.hash
+      );
+
+      window.location.replace(base + '/');
+    </script>
+  </head>
+  <body>
+    Перенаправление...
+  </body>
+</html>

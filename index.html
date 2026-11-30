@@ -1,13 +1,30 @@
+
 <!doctype html>
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#011837" />
-    <title>Greenhouse Gases — Lab 6</title>
+    <meta name="description" content="Greenhouse Gases — приложение для изучения парниковых газов." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Greenhouse Gases</title>
   </head>
   <body>
     <div id="root"></div>
+
+    <script>
+      (function () {
+        const redirect = sessionStorage.getItem('gh-pages-redirect');
+
+        if (redirect) {
+          sessionStorage.removeItem('gh-pages-redirect');
+          window.history.replaceState(null, '', redirect);
+        }
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
